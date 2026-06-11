@@ -574,6 +574,7 @@
     rocketName: "",
     status: "READY",
     labels: ["", "", "", "", ""],
+    lastRemoteNotice: null,
     lastRemoteCommandId: "",
     lastCommandBusText: ""
   };
@@ -698,6 +699,7 @@
       rocketName: state.rocketName || "",
       status: state.status || "READY",
       labels: state.labels.slice(0, 5),
+      remoteNotice: state.lastRemoteNotice || null,
       updatedAt: nowIso()
     };
   }
@@ -909,8 +911,8 @@
     pushMobileRemoteState(true);
   }
 
-  async function resetTimer() {
-    if (state.resultLocked) {
+  async function resetTimer(options = {}) {
+    if (state.resultLocked && !options.skipConfirm) {
       const ok = await confirmBox("Reset Timer", "มีผลที่ล็อกอยู่แล้ว ต้องการล้างเวลาและปลดล็อกหรือไม่?", "Reset");
       if (!ok) return;
     }
@@ -1461,7 +1463,8 @@
         if (!data || typeof data !== "object") return;
         if (data.type === "requestState") return sendDirectRemoteState();
         if (data.type === "command" && data.command) {
-          await processRemoteCommand(data.command);
+          const notice = await processRemoteCommand(data.command);
+          if (notice && conn.open) conn.send({ type: "commandAck", notice, state: remoteStateSnapshot() });
           sendDirectRemoteState();
         }
       } catch (err) {
@@ -1733,37 +1736,126 @@
     }
   }
 
+  function remoteCommandDone(command, action, message, ok = true) {
+    const notice = {
+      id: String((command && command.id) || ("notice_" + Date.now())),
+      action: String(action || ""),
+      message: String(message || (ok ? "Command complete" : "Command failed")),
+      ok: !!ok,
+      at: nowIso()
+    };
+    state.lastRemoteNotice = notice;
+    return notice;
+  }
+
   async function processRemoteCommand(command) {
     if (!command || typeof command !== "object") return;
     const id = String(command.id || "");
     if (id && id === state.lastRemoteCommandId) return;
     if (id) state.lastRemoteCommandId = id;
     const action = command.action || command.type || command.command;
-    if (action === "timerStart") startTimer();
-    else if (action === "timerStop") await stopTimer();
-    else if (action === "timerReset") await resetTimer();
-    else if (action === "timerUnlock") unlockStop();
-    else if (action === "setPrecision") setPrecision(command.precision);
-    else if (action === "setRunNo") { state.runNo = String(command.runNo || ""); renderAll(); saveAll(); await syncObsAll({ connect: false, quiet: true }); }
-    else if (action === "setRocketName") { state.rocketName = String(command.rocketName || ""); renderAll(); saveAll(); await syncObsAll({ connect: false, quiet: true }); }
-    else if (action === "setStatus") { state.status = String(command.status || "READY"); renderAll(); saveAll(); await syncObsAll({ connect: false, quiet: true }); }
+    let notice = null;
+    if (action === "timerStart") {
+      startTimer();
+      notice = remoteCommandDone(command, action, "เริ่มจับเวลาแล้ว");
+    }
+    else if (action === "timerStop") {
+      await stopTimer();
+      notice = remoteCommandDone(command, action, "หยุดเวลาแล้ว");
+    }
+    else if (action === "timerReset") {
+      await resetTimer({ skipConfirm: !!command.force });
+      notice = remoteCommandDone(command, action, "รีเซ็ตเวลาแล้ว");
+    }
+    else if (action === "timerUnlock") {
+      unlockStop();
+      notice = remoteCommandDone(command, action, "ปลดล็อกผลแล้ว");
+    }
+    else if (action === "setPrecision") {
+      setPrecision(command.precision);
+      notice = remoteCommandDone(command, action, "บันทึก Precision แล้ว");
+    }
+    else if (action === "setRunNo") {
+      state.runNo = String(command.runNo || "");
+      renderAll();
+      saveAll();
+      await syncObsAll({ connect: false, quiet: true });
+      notice = remoteCommandDone(command, action, "บันทึก Run No แล้ว");
+    }
+    else if (action === "setRocketName") {
+      state.rocketName = String(command.rocketName || "");
+      renderAll();
+      saveAll();
+      await syncObsAll({ connect: false, quiet: true });
+      notice = remoteCommandDone(command, action, "บันทึก Rocket Name แล้ว");
+    }
+    else if (action === "setStatus") {
+      state.status = String(command.status || "READY");
+      renderAll();
+      saveAll();
+      await syncObsAll({ connect: false, quiet: true });
+      notice = remoteCommandDone(command, action, "บันทึก Status แล้ว");
+    }
+    else if (action === "setRunInfo") {
+      state.runNo = String(command.runNo || "");
+      state.rocketName = String(command.rocketName || "");
+      if (command.status) state.status = String(command.status || "READY");
+      renderAll();
+      saveAll();
+      await syncObsAll({ connect: false, quiet: true });
+      notice = remoteCommandDone(command, action, "บันทึกข้อมูลรอบแล้ว");
+    }
     else if (action === "setLabelText") {
       const index = Math.max(0, Math.min(4, Number(command.index || 0)));
       state.labels[index] = String(command.text || "");
       renderAll();
       saveAll();
       await syncObsAll({ connect: false, quiet: true });
+      notice = remoteCommandDone(command, action, `บันทึก Label ${index + 1} แล้ว`);
     }
-    else if (action === "showLabel") await showLabel(Number(command.index || 0));
-    else if (action === "hideLabel") await hideLabel(Number(command.index || 0));
-    else if (action === "pulseLabel") await pulseLabel(Number(command.index || 0));
-    else if (action === "syncObs") await syncObsAll({ connect: true, quiet: false });
-    else if (action === "requestState") await pushMobileRemoteState(true);
-    else if (action === "testStopFx") await playStopAnimation(true);
+    else if (action === "setLabels") {
+      const labels = Array.isArray(command.labels) ? command.labels : [];
+      state.labels = [0, 1, 2, 3, 4].map((index) => String(labels[index] || ""));
+      renderAll();
+      saveAll();
+      await syncObsAll({ connect: false, quiet: true });
+      notice = remoteCommandDone(command, action, "บันทึกข้อความประกาศทั้งหมดแล้ว");
+    }
+    else if (action === "showLabel") {
+      const index = Number(command.index || 0);
+      await showLabel(index);
+      notice = remoteCommandDone(command, action, `Show Label ${index + 1} แล้ว`);
+    }
+    else if (action === "hideLabel") {
+      const index = Number(command.index || 0);
+      await hideLabel(index);
+      notice = remoteCommandDone(command, action, `Hide Label ${index + 1} แล้ว`);
+    }
+    else if (action === "pulseLabel") {
+      const index = Number(command.index || 0);
+      await pulseLabel(index);
+      notice = remoteCommandDone(command, action, `Pulse Label ${index + 1} แล้ว`);
+    }
+    else if (action === "syncObs") {
+      await syncObsAll({ connect: true, quiet: false });
+      notice = remoteCommandDone(command, action, "Sync OBS แล้ว");
+    }
+    else if (action === "requestState") {
+      await pushMobileRemoteState(true);
+      notice = remoteCommandDone(command, action, "อัปเดตสถานะแล้ว");
+    }
+    else if (action === "testStopFx") {
+      await playStopAnimation(true);
+      notice = remoteCommandDone(command, action, "ทดสอบ Stop FX แล้ว");
+    }
     else if (action === "stateUpdate") return;
-    else toast("ไม่รู้จักคำสั่ง Remote: " + action);
+    else {
+      notice = remoteCommandDone(command, action, "ไม่รู้จักคำสั่ง Remote: " + action, false);
+      toast("ไม่รู้จักคำสั่ง Remote: " + action);
+    }
     saveAll();
-    pushMobileRemoteState(true);
+    await pushMobileRemoteState(true);
+    return notice;
   }
 
   function makeRemoteSenderId() {
@@ -1789,6 +1881,9 @@
     let directConn = null;
     let directConnecting = false;
     let bigStop = false;
+    let pendingCommand = null;
+    let lastNoticeId = "";
+    let phoneMessageHoldUntil = 0;
     const emptyState = () => ({ timeText: "0.000", finalTimeText: "", status: "READY", runNo: "", rocketName: "", precision: 3, timerRunning: false, resultLocked: false, labels: ["", "", "", "", ""] });
     const stateNow = () => Object.assign(emptyState(), phoneState || {});
 
@@ -1824,21 +1919,27 @@
           <label>Run No<input id="phoneRunInput" placeholder="001"></label>
           <label>Rocket Name<input id="phoneRocketInput" placeholder="บั้งไฟ A"></label>
         </div>
+        <button id="phoneApplyInfo" class="primary" type="button" style="margin-top:10px;width:100%">SAVE RUN INFO</button>
       </section>
       <section class="phone-card remote-secondary">
-        <div class="section-title"><h3>Labels</h3><button id="phoneRefresh" class="ghost tiny" type="button">Refresh</button></div>
+        <div class="section-title"><h3>Labels</h3><div class="action-row"><button id="phoneSaveLabels" class="soft tiny" type="button">Save All</button><button id="phoneRefresh" class="ghost tiny" type="button">Refresh</button></div></div>
         <div id="phoneLabels"></div>
       </section>
       <section class="phone-card"><div id="phoneMessage" class="muted small">พร้อมเชื่อมต่อ</div></section>
     </main>
     <div id="toast" class="toast"></div>`;
 
-    const setMessage = (message, bad = false) => {
+    const setMessage = (message, bad = false, holdMs = 0) => {
       const el = $("phoneMessage");
       if (el) {
         el.textContent = message;
         el.style.color = bad ? "#ffc7c4" : "";
+        if (Number(holdMs || 0) > 0) phoneMessageHoldUntil = Date.now() + Number(holdMs || 0);
       }
+    };
+    const setIdleMessage = (message, bad = false) => {
+      if (pendingCommand || Date.now() < phoneMessageHoldUntil) return;
+      setMessage(message, bad);
     };
     const setConn = (message, bad = false) => {
       const el = $("phoneConn");
@@ -1848,6 +1949,36 @@
       }
     };
     const makeCmd = (cmd) => Object.assign({ id: "mobile_" + Date.now() + "_" + Math.random().toString(16).slice(2) }, cmd || {});
+    const setInputValue = (id, value) => {
+      const el = $(id);
+      if (el && document.activeElement !== el) el.value = value;
+    };
+    const labelCommandName = (cmd, label) => label || (cmd && (cmd.action || cmd.type || cmd.command)) || "command";
+    const applyRemoteNotice = (source) => {
+      const notice = source && source.remoteNotice;
+      if (!notice || !notice.id || notice.id === lastNoticeId) return;
+      const ageMs = Date.now() - Date.parse(notice.at || 0);
+      const matchesPending = pendingCommand && pendingCommand.id === notice.id;
+      if (!matchesPending && (!Number.isFinite(ageMs) || ageMs > 20000)) return;
+      lastNoticeId = notice.id;
+      pendingCommand = null;
+      setMessage((notice.ok === false ? "ไม่สำเร็จ: " : "สำเร็จ: ") + (notice.message || "Dock อัปเดตแล้ว"), notice.ok === false, 6000);
+    };
+    const collectPhoneLabels = () => {
+      const labels = [];
+      for (let index = 0; index < 5; index += 1) {
+        const input = document.querySelector(`[data-phone-label="${index}"]`);
+        labels[index] = input ? input.value : ((stateNow().labels || [])[index] || "");
+      }
+      return labels;
+    };
+    const sendRunInfo = () => sendCommand({
+      action: "setRunInfo",
+      runNo: $("phoneRunInput").value,
+      rocketName: $("phoneRocketInput").value,
+      status: $("phoneStatusSelect").value
+    }, "Run Info");
+    const sendAllLabels = () => sendCommand({ action: "setLabels", labels: collectPhoneLabels() }, "Labels");
     const postFallback = async (action, payload) => {
       if (!webhook || !fetch) throw new Error("missing_webhook");
       const body = { action, payload };
@@ -1865,26 +1996,38 @@
       });
     };
     const sendCommand = async (cmd, label) => {
-      const finalCmd = makeCmd(cmd);
+      const finalCmd = makeCmd({ ...cmd });
+      if (finalCmd.action === "timerReset") {
+        if (stateNow().resultLocked && !confirm("รีเซ็ตเวลาและปลดล็อกผลที่ล็อกอยู่หรือไม่?")) return;
+        finalCmd.force = true;
+      }
+      pendingCommand = { id: finalCmd.id, action: finalCmd.action || finalCmd.type || finalCmd.command, label: labelCommandName(finalCmd, label), sentAt: Date.now() };
+      setMessage("ส่ง " + pendingCommand.label + " แล้ว กำลังรอ Dock ยืนยัน...", false, 5000);
       if (directConn && directConn.open) {
         try {
           directConn.send({ type: "command", command: finalCmd });
-          setMessage("ส่งคำสั่งผ่าน Direct: " + (label || cmd.action));
           setTimeout(() => { try { directConn.send({ type: "requestState" }); } catch (_) {} }, 300);
+          setTimeout(() => { try { directConn.send({ type: "requestState" }); } catch (_) {} }, 1200);
           return;
         } catch (_) {}
       }
-      if (!webhook) return setMessage("Direct ยังไม่เชื่อมต่อ และไม่มี Webhook สำรอง", true);
+      if (!webhook) {
+        pendingCommand = null;
+        return setMessage("Direct ยังไม่เชื่อมต่อ และไม่มี Webhook สำรอง", true, 6000);
+      }
       try {
         const res = await remoteJsonpPhone("remoteSend", { room, sender: makeRemoteSenderId(), command: finalCmd }, 10000);
-        setMessage((res.fallback ? "ส่งโหมดสำรอง: " : "ส่งคำสั่ง: ") + (label || cmd.action));
-        setTimeout(fetchState, 800);
+        setMessage((res.fallback ? "ส่งโหมดสำรอง: " : "ส่งคำสั่ง: ") + labelCommandName(finalCmd, label) + " แล้ว กำลังรอ Dock ยืนยัน...", false, 5000);
+        setTimeout(fetchState, 700);
+        setTimeout(fetchState, 1800);
       } catch (err) {
         try {
           await postFallback("remoteSend", { room, sender: makeRemoteSenderId(), command: finalCmd });
-          setMessage("ส่งคำสั่งแบบ fallback แล้ว: " + (label || cmd.action));
+          setMessage("ส่งคำสั่งแบบ fallback แล้ว: " + labelCommandName(finalCmd, label), false, 5000);
+          setTimeout(fetchState, 1800);
         } catch (fallbackErr) {
-          setMessage("ส่งคำสั่งไม่ได้: " + err.message, true);
+          pendingCommand = null;
+          setMessage("ส่งคำสั่งไม่ได้: " + err.message, true, 6000);
         }
       }
     };
@@ -1894,14 +2037,16 @@
       $("phoneFinal").textContent = s.finalTimeText || "-";
       $("phoneStatus").textContent = s.status || "READY";
       $("phoneRun").textContent = s.runNo || "-";
-      $("phonePrecision").value = String(clampPrecision(s.precision));
-      $("phoneStatusSelect").value = s.status || "READY";
-      $("phoneRunInput").value = s.runNo || "";
-      $("phoneRocketInput").value = s.rocketName || "";
+      setInputValue("phonePrecision", String(clampPrecision(s.precision)));
+      setInputValue("phoneStatusSelect", s.status || "READY");
+      setInputValue("phoneRunInput", s.runNo || "");
+      setInputValue("phoneRocketInput", s.rocketName || "");
       $("phoneStart").textContent = s.timerRunning ? "RUNNING" : "START";
       $("phoneStop").textContent = s.resultLocked ? "LOCKED" : "STOP";
       const labels = Array.isArray(s.labels) ? s.labels.slice(0, 5) : ["", "", "", "", ""];
       while (labels.length < 5) labels.push("");
+      const activeLabel = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.phoneLabel;
+      if (activeLabel != null) return;
       $("phoneLabels").innerHTML = labels.map((text, index) => {
         const n = index + 1;
         return `<div class="remote-label-row">
@@ -1926,11 +2071,20 @@
       });
     };
     const handleDirectData = (data) => {
+      if (data && data.type === "commandAck") {
+        if (data.state) phoneState = data.state;
+        else if (data.notice) phoneState = Object.assign(stateNow(), { remoteNotice: data.notice });
+        setConn("Direct");
+        renderPhone();
+        applyRemoteNotice(data.state || { remoteNotice: data.notice });
+        return;
+      }
       if (data && data.type === "stateUpdate" && data.state) {
         phoneState = data.state;
         setConn("Direct");
         renderPhone();
-        setMessage("พร้อมควบคุมผ่าน Direct");
+        applyRemoteNotice(data.state);
+        setIdleMessage("พร้อมควบคุมผ่าน Direct");
       }
     };
     const connectDirect = () => {
@@ -1980,17 +2134,18 @@
       if (updated) {
         setConn("Webhook");
         renderPhone();
+        applyRemoteNotice(phoneState);
       }
     };
     const fetchState = async () => {
-      if (!room) return setMessage("ลิงก์ Remote ไม่ครบ กรุณาสแกน QR ใหม่", true);
+      if (!room) return setMessage("ลิงก์ Remote ไม่ครบ กรุณาสแกน QR ใหม่", true, 6000);
       if (directConn && directConn.open) {
         try { directConn.send({ type: "requestState" }); return; } catch (_) {}
       }
       connectDirect();
-      if (!webhook) return setMessage(peerId ? "กำลังเชื่อม Direct..." : "ไม่มี Peer ID หรือ Webhook", true);
+      if (!webhook) return setIdleMessage(peerId ? "กำลังเชื่อม Direct..." : "ไม่มี Peer ID หรือ Webhook", true);
       if (stateMode === "legacy") {
-        try { await fetchLegacyState(); } catch (err) { setMessage("ดึงสถานะไม่ได้: " + err.message, true); }
+        try { await fetchLegacyState(); } catch (err) { setMessage("ดึงสถานะไม่ได้: " + err.message, true, 6000); }
         return;
       }
       try {
@@ -1998,14 +2153,15 @@
         if (res.state) phoneState = res.state;
         setConn("Webhook");
         renderPhone();
-        setMessage("พร้อมควบคุม Dock");
+        applyRemoteNotice(phoneState);
+        setIdleMessage("พร้อมควบคุม Dock");
       } catch (err) {
         if (remoteUnsupportedAction(err)) {
           stateMode = "legacy";
           try { await sendCommand({ action: "requestState" }, "Request State"); } catch (_) {}
           return fetchLegacyState().catch(() => {});
         }
-        setMessage("ยังดึงสถานะไม่ได้: " + err.message, true);
+        setMessage("ยังดึงสถานะไม่ได้: " + err.message, true, 6000);
       }
     };
 
@@ -2023,8 +2179,10 @@
     $("phoneRefresh").onclick = fetchState;
     $("phonePrecision").onchange = () => sendCommand({ action: "setPrecision", precision: Number($("phonePrecision").value) }, "Precision");
     $("phoneStatusSelect").onchange = () => sendCommand({ action: "setStatus", status: $("phoneStatusSelect").value }, "Status");
-    $("phoneRunInput").onchange = () => sendCommand({ action: "setRunNo", runNo: $("phoneRunInput").value }, "Run No");
-    $("phoneRocketInput").onchange = () => sendCommand({ action: "setRocketName", rocketName: $("phoneRocketInput").value }, "Rocket Name");
+    $("phoneRunInput").onkeydown = (event) => { if (event.key === "Enter") sendRunInfo(); };
+    $("phoneRocketInput").onkeydown = (event) => { if (event.key === "Enter") sendRunInfo(); };
+    $("phoneApplyInfo").onclick = sendRunInfo;
+    $("phoneSaveLabels").onclick = sendAllLabels;
     renderPhone();
     connectDirect();
     fetchState();
@@ -2103,6 +2261,8 @@
     resetTimer,
     unlockStop,
     getState: () => compactState(),
+    getRemoteState: () => remoteStateSnapshot(),
+    processRemoteCommand,
     setElapsedForTest: (ms) => {
       state.elapsedMs = Math.max(0, Number(ms || 0));
       state.baseElapsedMs = state.elapsedMs;

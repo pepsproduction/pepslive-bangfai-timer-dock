@@ -93,8 +93,10 @@ timerUnlock
 setPrecision
 setRunNo
 setRocketName
+setRunInfo
 setStatus
 setLabelText
+setLabels
 showLabel
 hideLabel
 pulseLabel
@@ -102,6 +104,8 @@ syncObs
 requestState
 testStopFx
 ```
+
+เมื่อสั่งงานจากมือถือ Dock จะส่งข้อความยืนยันกลับไปที่มือถือ เช่น `รีเซ็ตเวลาแล้ว`, `บันทึกข้อมูลรอบแล้ว`, หรือ `บันทึกข้อความประกาศทั้งหมดแล้ว`
 
 ## Webhook
 
@@ -141,4 +145,3 @@ pepslive_bangfai_timer_state_v1
 pepslive_bangfai_timer_history_v1
 pepslive_bangfai_timer_remote_v1
 ```
-

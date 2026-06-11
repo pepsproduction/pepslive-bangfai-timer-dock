@@ -31,6 +31,7 @@ index.html
 - Stop Animation / Record FX / Ready FX
 - Label 1-5 สำหรับส่งข้อความขึ้น OBS
 - Mobile Remote ผ่าน QR Code โดยใช้ PeerJS และ webhook fallback
+- Mobile Remote แก้ Run No, Rocket Name, Status และ Labels ได้ พร้อมข้อความยืนยันกลับที่มือถือหลัง Dock ทำคำสั่งสำเร็จ
 - History, Copy ล่าสุด, Export CSV
 
 ## OBS Sources
@@ -76,4 +77,3 @@ node scripts/check-syntax.js
 ```
 
 คำสั่งนี้ตรวจ inline script ของ `PepsLive_BangFai_Timer_Dock.html` และ Apps Script webhook ที่ยังจำเป็นกับ remote fallback
-
