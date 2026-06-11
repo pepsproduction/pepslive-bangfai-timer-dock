@@ -2227,7 +2227,6 @@
       let elapsedMs = Number(s.elapsedMs || 0);
       if (!elapsedMs && s.timeText) elapsedMs = Number(s.timeText) * 1000;
       if (!Number.isFinite(elapsedMs)) elapsedMs = 0;
-      if (s.timerRunning && s.serverNowMs) elapsedMs += Math.max(0, Date.now() - Number(s.serverNowMs || Date.now()));
       phoneClock.elapsedMs = Math.max(0, elapsedMs);
       phoneClock.precision = clampPrecision(s.precision);
       phoneClock.running = !!s.timerRunning;

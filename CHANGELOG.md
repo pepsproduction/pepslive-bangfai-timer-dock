@@ -4,6 +4,7 @@
 
 - Changed Dock and Mobile Remote visible controls to Thai labels for easier field use.
 - Added smoother Mobile Remote timer rendering with local animation between Dock state syncs.
+- Fixed Mobile Remote timer drift so stale webhook snapshots no longer make the phone timer jump ahead when starting.
 - Added Mobile Remote `บั้งไฟถัดไป` and `บันทึกเวลา` commands with acknowledgement feedback.
 - Added vibration/sound feedback on mobile after successful STOP, RESET, next run, or save time commands.
 - Added announcement presets: `พร้อมยิง`, `รอกรรมการ`, `ยกเลิก`, and `ผ่าน`.
