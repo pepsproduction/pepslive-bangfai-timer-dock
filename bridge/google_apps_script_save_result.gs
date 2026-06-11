@@ -5,7 +5,7 @@
  * webhook fallback in addition to PeerJS direct mode.
  */
 
-var PEPSLIVE_BANGFAI_WEBHOOK_VERSION = '2026-06-11.1';
+var PEPSLIVE_BANGFAI_WEBHOOK_VERSION = '2026-06-11.2';
 
 function doPost(e) {
   try {
@@ -36,6 +36,8 @@ function dispatch_(action, payload, token) {
   if (action === 'remoteStateSet') return remoteStateSet_(payload);
   if (action === 'remoteStateGet') return remoteStateGet_(payload);
   if (action === 'remotePing') return remotePing_(payload);
+  if (action === 'sheetListRuns') return sheetListRuns_(payload);
+  if (action === 'sheetSaveResult') return sheetSaveResult_(payload);
   return { ok: true, version: PEPSLIVE_BANGFAI_WEBHOOK_VERSION, actions: [
     'setup',
     'remoteOpen',
@@ -43,7 +45,9 @@ function dispatch_(action, payload, token) {
     'remotePoll',
     'remoteStateSet',
     'remoteStateGet',
-    'remotePing'
+    'remotePing',
+    'sheetListRuns',
+    'sheetSaveResult'
   ] };
 }
 
@@ -99,6 +103,8 @@ function setup_() {
   remoteSheet_();
   remoteStateSheet_();
   remoteDevicesSheet_();
+  bangFaiRunsSheet_();
+  bangFaiResultsSheet_();
   return { ok: true, version: PEPSLIVE_BANGFAI_WEBHOOK_VERSION };
 }
 
@@ -133,6 +139,167 @@ function remoteDevicesSheet_() {
   var sheet = targetSpreadsheet_().getSheetByName('PepsLiveRemoteDevices');
   if (!sheet) sheet = targetSpreadsheet_().insertSheet('PepsLiveRemoteDevices');
   return ensureHeaders_(sheet, ['Room', 'Sender', 'Label', 'Status', 'LastSeen', 'UserAgent']);
+}
+
+function runsHeaders_() {
+  return ['RunNo', 'RocketName', 'Team', 'Status', 'Note', 'Order', 'Active', 'FinalTime', 'ElapsedMs', 'SavedAt', 'ResultStatus'];
+}
+
+function resultsHeaders_() {
+  return ['SavedAt', 'RunNo', 'RocketName', 'Team', 'FinalTime', 'ElapsedMs', 'Precision', 'Status', 'Reason', 'LabelsJson', 'Source', 'UpdatedBy'];
+}
+
+function bangFaiRunsSheet_() {
+  var sheet = targetSpreadsheet_().getSheetByName('BangFaiRuns');
+  if (!sheet) sheet = targetSpreadsheet_().insertSheet('BangFaiRuns');
+  ensureHeaders_(sheet, runsHeaders_());
+  try {
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, runsHeaders_().length).setFontWeight('bold');
+  } catch (err) {}
+  return sheet;
+}
+
+function bangFaiResultsSheet_() {
+  var sheet = targetSpreadsheet_().getSheetByName('BangFaiResults');
+  if (!sheet) sheet = targetSpreadsheet_().insertSheet('BangFaiResults');
+  ensureHeaders_(sheet, resultsHeaders_());
+  try {
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, resultsHeaders_().length).setFontWeight('bold');
+  } catch (err) {}
+  return sheet;
+}
+
+function headerMap_(sheet) {
+  var width = Math.max(1, sheet.getLastColumn());
+  var headers = sheet.getRange(1, 1, 1, width).getValues()[0];
+  var map = {};
+  headers.forEach(function(header, index) {
+    var key = String(header || '').trim();
+    if (key) map[key] = index;
+  });
+  return map;
+}
+
+function valueAt_(row, map, key) {
+  var index = map[key];
+  return index == null ? '' : row[index];
+}
+
+function text_(value) {
+  if (value == null) return '';
+  if (value instanceof Date) return value.toISOString();
+  return String(value).trim();
+}
+
+function activeValue_(value) {
+  var raw = String(value == null ? '' : value).trim().toLowerCase();
+  if (!raw) return true;
+  return ['true', 'yes', 'y', '1', 'on', 'active', 'ใช้', 'ใช้งาน'].indexOf(raw) >= 0;
+}
+
+function sheetListRuns_(payload) {
+  payload = payload || {};
+  var sheet = bangFaiRunsSheet_();
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return { ok: true, runs: [], count: 0, version: PEPSLIVE_BANGFAI_WEBHOOK_VERSION };
+  var map = headerMap_(sheet);
+  var limit = Math.max(1, Math.min(2000, Number(payload.limit || 800)));
+  var data = sheet.getRange(2, 1, lastRow - 1, Math.max(sheet.getLastColumn(), runsHeaders_().length)).getValues();
+  var runs = [];
+  data.forEach(function(row, index) {
+    if (runs.length >= limit) return;
+    var runNo = text_(valueAt_(row, map, 'RunNo'));
+    if (!runNo) return;
+    if (!activeValue_(valueAt_(row, map, 'Active'))) return;
+    runs.push({
+      row: index + 2,
+      runNo: runNo,
+      rocketName: text_(valueAt_(row, map, 'RocketName')),
+      team: text_(valueAt_(row, map, 'Team')),
+      status: text_(valueAt_(row, map, 'Status')) || 'READY',
+      note: text_(valueAt_(row, map, 'Note')),
+      order: text_(valueAt_(row, map, 'Order')),
+      finalTime: text_(valueAt_(row, map, 'FinalTime')),
+      elapsedMs: text_(valueAt_(row, map, 'ElapsedMs')),
+      savedAt: text_(valueAt_(row, map, 'SavedAt'))
+    });
+  });
+  return { ok: true, runs: runs, count: runs.length, version: PEPSLIVE_BANGFAI_WEBHOOK_VERSION };
+}
+
+function findRunRow_(sheet, runNo) {
+  runNo = String(runNo || '').trim();
+  if (!runNo || sheet.getLastRow() < 2) return -1;
+  var values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
+  for (var i = 0; i < values.length; i++) {
+    if (String(values[i][0] || '').trim() === runNo) return i + 2;
+  }
+  return -1;
+}
+
+function safeDate_(value) {
+  var date = value ? new Date(value) : new Date();
+  if (isNaN(date.getTime())) date = new Date();
+  return date;
+}
+
+function sheetSaveResult_(payload) {
+  payload = payload || {};
+  var runNo = String(payload.runNo || '').trim();
+  if (!runNo) return { ok: false, error: 'missing_run_no' };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    var savedAt = safeDate_(payload.savedAt);
+    var rocketName = String(payload.rocketName || '').trim();
+    var team = String(payload.team || rocketName || '').trim();
+    var finalTime = String(payload.finalTime || '').trim();
+    var elapsedMs = Number(payload.elapsedMs || 0);
+    var precision = String(payload.precision == null ? '' : payload.precision);
+    var status = String(payload.status || '').trim();
+    var reason = String(payload.reason || 'SAVE_TIME').trim();
+    var labelsJson = JSON.stringify(payload.labels || []);
+    var source = String(payload.source || 'PepsLive_BangFai_Timer_Dock').trim();
+    var updatedBy = String(payload.updatedBy || payload.sender || '').trim();
+
+    var results = bangFaiResultsSheet_();
+    results.appendRow([savedAt, runNo, rocketName, team, finalTime, elapsedMs, precision, status, reason, labelsJson, source, updatedBy]);
+
+    var runs = bangFaiRunsSheet_();
+    var rowIndex = findRunRow_(runs, runNo);
+    var row = [
+      runNo,
+      rocketName,
+      team,
+      status || 'READY',
+      '',
+      '',
+      true,
+      finalTime,
+      elapsedMs,
+      savedAt,
+      status || 'SAVED'
+    ];
+    if (rowIndex > 0) {
+      var map = headerMap_(runs);
+      if (map.RocketName != null) runs.getRange(rowIndex, map.RocketName + 1).setValue(rocketName);
+      if (map.Team != null) runs.getRange(rowIndex, map.Team + 1).setValue(team);
+      if (map.Status != null && status) runs.getRange(rowIndex, map.Status + 1).setValue(status);
+      if (map.FinalTime != null) runs.getRange(rowIndex, map.FinalTime + 1).setValue(finalTime);
+      if (map.ElapsedMs != null) runs.getRange(rowIndex, map.ElapsedMs + 1).setValue(elapsedMs);
+      if (map.SavedAt != null) runs.getRange(rowIndex, map.SavedAt + 1).setValue(savedAt);
+      if (map.ResultStatus != null) runs.getRange(rowIndex, map.ResultStatus + 1).setValue(status || 'SAVED');
+    } else {
+      runs.appendRow(row);
+      rowIndex = runs.getLastRow();
+    }
+    SpreadsheetApp.flush();
+    return { ok: true, runNo: runNo, row: rowIndex, savedAt: savedAt.toISOString(), version: PEPSLIVE_BANGFAI_WEBHOOK_VERSION };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function remoteDeviceSummary_(room) {
@@ -347,4 +514,3 @@ function jsonp_(obj, callback) {
     .createTextOutput(safeCallback + '(' + JSON.stringify(obj) + ');')
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
-

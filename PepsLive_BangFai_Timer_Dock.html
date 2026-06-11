@@ -316,10 +316,10 @@
         <p>OBS Custom Browser Dock</p>
       </div>
       <div class="top-actions">
-        <span id="obsChip" class="chip bad">OBS Disconnected</span>
-        <span id="remoteChip" class="chip warn">Remote Off</span>
-        <button id="btnOpenRemote" class="soft tiny" type="button">Mobile Remote</button>
-        <button id="btnOpenSettings" class="primary tiny" type="button">Settings</button>
+        <span id="obsChip" class="chip bad">OBS ยังไม่เชื่อม</span>
+        <span id="remoteChip" class="chip warn">รีโมตปิดอยู่</span>
+        <button id="btnOpenRemote" class="soft tiny" type="button">รีโมตมือถือ</button>
+        <button id="btnOpenSettings" class="primary tiny" type="button">ตั้งค่า</button>
       </div>
     </header>
 
@@ -328,9 +328,9 @@
         <section class="card timer-card">
           <div id="timerText" class="timer-text">0.000</div>
           <div class="final-line">
-            <div class="metric"><span>Final Time</span><b id="finalTimeText">-</b></div>
-            <div class="metric"><span>Status</span><b id="statusText">READY</b></div>
-            <div class="metric"><span>Precision</span><b id="precisionText">.000</b></div>
+            <div class="metric"><span>เวลาสรุป</span><b id="finalTimeText">-</b></div>
+            <div class="metric"><span>สถานะ</span><b id="statusText">READY</b></div>
+            <div class="metric"><span>ทศนิยม</span><b id="precisionText">.000</b></div>
           </div>
           <div class="info-grid">
             <label>Run No / ลำดับบั้งไฟ
@@ -339,18 +339,18 @@
             <label>Rocket Name / ทีม
               <input id="rocketNameInput" autocomplete="off" placeholder="บั้งไฟ A">
             </label>
-            <label>Status
+            <label>สถานะ
               <select id="statusSelect">
-                <option>READY</option>
-                <option>ARM</option>
-                <option>LAUNCH</option>
-                <option>RUNNING</option>
-                <option>STOPPED</option>
-                <option>LOCKED</option>
-                <option>RESET</option>
+                <option value="READY">พร้อม</option>
+                <option value="ARM">พร้อมยิง</option>
+                <option value="LAUNCH">ยิงแล้ว</option>
+                <option value="RUNNING">กำลังจับเวลา</option>
+                <option value="STOPPED">หยุดแล้ว</option>
+                <option value="LOCKED">ล็อกผล</option>
+                <option value="RESET">รีเซ็ต</option>
               </select>
             </label>
-            <label>Decimal Precision
+            <label>ทศนิยมเวลา
               <select id="precisionSelect">
                 <option value="0">0</option>
                 <option value="1">.0</option>
@@ -363,40 +363,42 @@
         </section>
 
         <section class="card">
-          <div class="section-title"><h2>Controls</h2><span id="lockChip" class="chip warn">Ready</span></div>
+          <div class="section-title"><h2>ปุ่มควบคุม</h2><span id="lockChip" class="chip warn">พร้อม</span></div>
           <div class="control-grid">
             <div class="control-side">
-              <button id="btnStart" class="success start-button" type="button">START</button>
-              <button id="btnReset" class="soft" type="button">RESET</button>
-              <button id="btnArm" class="primary" type="button">ARM READY</button>
-              <button id="btnUnlock" class="ghost" type="button">UNLOCK / UNDO STOP</button>
-              <button id="btnSyncObsMain" class="soft" type="button">SYNC OBS</button>
-              <button id="btnTestStopFxMain" class="ghost" type="button">TEST STOP FX</button>
+              <button id="btnStart" class="success start-button" type="button">เริ่มจับเวลา</button>
+              <button id="btnReset" class="soft" type="button">รีเซ็ตเวลา</button>
+              <button id="btnNextRunMain" class="primary" type="button">บั้งไฟถัดไป</button>
+              <button id="btnSaveSheetTimeMain" class="soft" type="button">บันทึกเวลา</button>
+              <button id="btnArm" class="primary" type="button">พร้อมยิง</button>
+              <button id="btnUnlock" class="ghost" type="button">ปลดล็อกผล</button>
+              <button id="btnSyncObsMain" class="soft" type="button">ซิงก์ OBS</button>
+              <button id="btnTestStopFxMain" class="ghost" type="button">ทดสอบ STOP FX</button>
             </div>
-            <button id="btnStop" class="danger stop-button" type="button">STOP</button>
+            <button id="btnStop" class="danger stop-button" type="button">หยุดเวลา</button>
           </div>
         </section>
 
         <section class="card">
-          <div class="section-title"><h2>ข้อความประกาศ</h2><button id="btnSyncLabels" class="soft tiny" type="button">Sync Labels</button></div>
+          <div class="section-title"><h2>ข้อความประกาศ</h2><button id="btnSyncLabels" class="soft tiny" type="button">ส่งเข้า OBS</button></div>
           <div id="labelsPanel" class="labels"></div>
         </section>
       </div>
 
       <aside class="stack">
         <section class="card">
-          <div class="section-title"><h2>Current Run</h2></div>
-          <div class="metric"><span>Run</span><b id="runMeta">-</b></div>
-          <div class="metric" style="margin-top:8px"><span>Rocket</span><b id="rocketMeta">-</b></div>
+          <div class="section-title"><h2>บั้งไฟปัจจุบัน</h2></div>
+          <div class="metric"><span>ลำดับบั้งไฟ</span><b id="runMeta">-</b></div>
+          <div class="metric" style="margin-top:8px"><span>ทีม / ชื่อบั้งไฟ</span><b id="rocketMeta">-</b></div>
           <div class="metric" style="margin-top:8px"><span>OBS Timer Source</span><b>PEPS_BF_Timer</b></div>
         </section>
 
         <section class="card">
-          <div class="section-title"><h2>History</h2><button id="btnCopyLatest" class="soft tiny" type="button">Copy ล่าสุด</button></div>
+          <div class="section-title"><h2>ประวัติเวลา</h2><button id="btnCopyLatest" class="soft tiny" type="button">คัดลอกล่าสุด</button></div>
           <div class="action-row" style="margin-bottom:8px">
-            <button id="btnCopyHistory" class="soft tiny" type="button">Copy History</button>
-            <button id="btnExportCsv" class="primary tiny" type="button">Export CSV</button>
-            <button id="btnClearHistory" class="ghost tiny" type="button">Clear History</button>
+            <button id="btnCopyHistory" class="soft tiny" type="button">คัดลอกทั้งหมด</button>
+            <button id="btnExportCsv" class="primary tiny" type="button">โหลด CSV</button>
+            <button id="btnClearHistory" class="ghost tiny" type="button">ล้างประวัติ</button>
           </div>
           <div id="historyList" class="history-list"></div>
         </section>
@@ -405,78 +407,90 @@
   </div>
 
   <div id="settingsBackdrop" class="drawer-backdrop">
-    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Settings">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="ตั้งค่า">
       <div class="drawer-head">
         <div>
-          <h2>Settings</h2>
+          <h2>ตั้งค่า</h2>
           <div class="muted small">PepsLive Bang Fai Timer Dock</div>
         </div>
-        <button id="btnCloseSettings" class="ghost tiny" type="button">Close</button>
+        <button id="btnCloseSettings" class="ghost tiny" type="button">ปิด</button>
       </div>
 
       <section class="card">
-        <div class="section-title"><h3>OBS WebSocket</h3><span id="obsSettingsChip" class="chip bad">Disconnected</span></div>
+        <div class="section-title"><h3>เชื่อม OBS</h3><span id="obsSettingsChip" class="chip bad">ยังไม่เชื่อม</span></div>
         <div class="form-grid">
           <label>WebSocket URL
             <input id="setObsUrl" placeholder="ws://127.0.0.1:4455">
           </label>
-          <label>Password
+          <label>รหัสผ่าน OBS
             <input id="setObsPassword" type="password" autocomplete="new-password">
           </label>
-          <label>Scene Name
+          <label>ชื่อ Scene
             <input id="setObsScene" placeholder="เว้นว่าง = current scene">
           </label>
-          <label>Webhook Fallback URL
-            <input id="setWebhookUrl" placeholder="Apps Script Web App URL">
+          <label>ลิงก์ Apps Script / Webhook
+            <input id="setWebhookUrl" placeholder="วาง Web App URL จาก Apps Script">
           </label>
-          <label>Webhook Token
-            <input id="setWebhookToken" placeholder="optional">
+          <label>รหัสกันคนอื่นกด (ไม่ใส่ก็ได้)
+            <input id="setWebhookToken" placeholder="ไม่ใส่ก็ได้">
           </label>
         </div>
         <div class="action-row" style="margin-top:10px">
-          <button id="btnConnectObs" class="primary" type="button">Connect</button>
-          <button id="btnDisconnectObs" class="ghost" type="button">Disconnect</button>
-          <button id="btnSaveSettings" class="soft" type="button">Save Settings</button>
+          <button id="btnConnectObs" class="primary" type="button">เชื่อม OBS</button>
+          <button id="btnDisconnectObs" class="ghost" type="button">ตัด OBS</button>
+          <button id="btnSaveSettings" class="soft" type="button">บันทึกตั้งค่า</button>
         </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title"><h3>Google Sheet / ผลบั้งไฟ</h3><span id="sheetStatusChip" class="chip warn">ยังไม่โหลด</span></div>
+        <div class="action-row" style="margin-bottom:9px">
+          <button id="btnDownloadSheetTemplate" class="primary" type="button">โหลดแม่แบบ Excel</button>
+          <button id="btnDownloadAppsScript" class="soft" type="button">โหลด Apps Script</button>
+          <button id="btnSetupSheet" class="success" type="button">ติดตั้ง/ซ่อม Sheet</button>
+          <button id="btnLoadSheetRuns" class="soft" type="button">โหลดรายชื่อบั้งไฟ</button>
+          <button id="btnSaveSheetTimeSettings" class="ghost" type="button">บันทึกเวลาลง Sheet</button>
+        </div>
+        <div class="muted small">อัปโหลดไฟล์ Excel เป็น Google Sheet แล้วนำ Apps Script ไปวางเป็น Web App จากนั้นใส่ลิงก์ Webhook ด้านบน</div>
       </section>
 
       <section class="card">
         <div class="section-title"><h3>OBS Sources</h3></div>
         <div class="action-row" style="margin-bottom:9px">
           <button id="btnCreateAllSources" class="primary" type="button">สร้าง Sources ทั้งหมด</button>
-          <button id="btnSyncObsSettings" class="success" type="button">Sync OBS</button>
+          <button id="btnSyncObsSettings" class="success" type="button">ซิงก์ OBS</button>
           <button id="btnHideAllFx" class="soft" type="button">Hide FX ทั้งหมด</button>
         </div>
         <div id="sourceTable" class="source-table"></div>
       </section>
 
       <section class="card">
-        <div class="section-title"><h3>Stop Animation</h3></div>
-        <label class="switch-row"><input id="setStopAnimationEnabled" type="checkbox"> Stop Animation ON</label>
+        <div class="section-title"><h3>เอฟเฟกต์ตอน STOP</h3></div>
+        <label class="switch-row"><input id="setStopAnimationEnabled" type="checkbox"> เปิดเอฟเฟกต์ตอนหยุดเวลา</label>
         <div class="form-grid" style="margin-top:9px">
-          <label>Stop Animation Source
+          <label>Source เอฟเฟกต์ STOP
             <input id="setStopAnimationSource" placeholder="PEPS_BF_StopFX">
           </label>
           <label>Auto Hide วินาที
             <input id="setStopAnimationHide" type="number" min="0" step="0.5">
           </label>
-          <label>Restart Mode
+          <label>โหมดเริ่มใหม่
             <select id="setStopAnimationRestart">
               <option value="auto">auto</option>
             </select>
           </label>
         </div>
         <div class="action-row" style="margin-top:10px">
-          <button id="btnSaveAnimation" class="soft" type="button">Save Animation</button>
-          <button id="btnTestStopFx" class="primary" type="button">Test Stop FX</button>
+          <button id="btnSaveAnimation" class="soft" type="button">บันทึกเอฟเฟกต์</button>
+          <button id="btnTestStopFx" class="primary" type="button">ทดสอบ STOP FX</button>
         </div>
       </section>
 
       <section class="card">
-        <div class="section-title"><h3>Mobile Remote</h3><span id="remoteSettingsChip" class="chip warn">Off</span></div>
+        <div class="section-title"><h3>รีโมตมือถือ</h3><span id="remoteSettingsChip" class="chip warn">ปิดอยู่</span></div>
         <div class="action-row">
-          <button id="btnOpenRemoteSettings" class="primary" type="button">Open Mobile Remote</button>
-          <button id="btnResetRemoteRoom" class="ghost" type="button">New Room</button>
+          <button id="btnOpenRemoteSettings" class="primary" type="button">เปิดรีโมตมือถือ</button>
+          <button id="btnResetRemoteRoom" class="ghost" type="button">สร้างห้องใหม่</button>
         </div>
       </section>
     </aside>
@@ -486,26 +500,26 @@
     <div class="modal">
       <div class="section-title">
         <div>
-          <h3>Mobile Remote</h3>
-          <div class="muted small">Room code, QR และ link สำหรับมือถือ</div>
+          <h3>รีโมตมือถือ</h3>
+          <div class="muted small">รหัสห้อง, QR และลิงก์สำหรับมือถือ</div>
         </div>
-        <button id="btnHideRemoteModal" class="ghost tiny" type="button">Hide</button>
+        <button id="btnHideRemoteModal" class="ghost tiny" type="button">ซ่อน</button>
       </div>
       <div id="remoteModalBody" class="remote-grid"></div>
       <div class="action-row" style="justify-content:flex-end;margin-top:10px">
-        <button id="btnCopyRemoteLink" class="soft" type="button">Copy Link</button>
-        <button id="btnNewRemoteRoom" class="danger" type="button">New Room</button>
+        <button id="btnCopyRemoteLink" class="soft" type="button">คัดลอกลิงก์</button>
+        <button id="btnNewRemoteRoom" class="danger" type="button">สร้างห้องใหม่</button>
       </div>
     </div>
   </div>
 
   <div id="confirmBackdrop" class="modal-backdrop">
     <div class="modal" style="width:min(460px,calc(100% - 24px))">
-      <h3 id="confirmTitle" style="margin-top:0">Confirm</h3>
+      <h3 id="confirmTitle" style="margin-top:0">ยืนยัน</h3>
       <p id="confirmMessage" class="muted"></p>
       <div class="action-row" style="justify-content:flex-end">
-        <button id="confirmCancel" class="ghost" type="button">Cancel</button>
-        <button id="confirmOk" class="danger" type="button">OK</button>
+        <button id="confirmCancel" class="ghost" type="button">ยกเลิก</button>
+        <button id="confirmOk" class="danger" type="button">ตกลง</button>
       </div>
     </div>
   </div>
@@ -545,6 +559,18 @@
     ["RecordFX", "PEPS_BF_RecordFX"],
     ["ReadyFX", "PEPS_BF_ReadyFX"]
   ];
+  const ANNOUNCEMENT_PRESETS = ["พร้อมยิง", "รอกรรมการ", "ยกเลิก", "ผ่าน"];
+  const SHEET_TEMPLATE_FILE = "sample_sheet/PepsLive_BangFai_Timer_Template.xlsx";
+  const APPS_SCRIPT_FILE = "bridge/google_apps_script_save_result.gs";
+  const STATUS_LABELS = {
+    READY: "พร้อม",
+    ARM: "พร้อมยิง",
+    LAUNCH: "ยิงแล้ว",
+    RUNNING: "กำลังจับเวลา",
+    STOPPED: "หยุดแล้ว",
+    LOCKED: "ล็อกผล",
+    RESET: "รีเซ็ต"
+  };
   const SOURCE_DEFS = [
     ...TEXT_SOURCES.map(([key, inputName, defaultText]) => ({ key, inputName, type: "Text", inputKind: "text_gdiplus_v3", enabled: true, inputSettings: () => ({ text: defaultText }) })),
     ...MEDIA_SOURCES.map(([key, inputName]) => ({ key, inputName, type: "Media", inputKind: "ffmpeg_source", enabled: false, inputSettings: () => ({ local_file: "", is_local_file: true }) }))
@@ -582,6 +608,7 @@
   let settings = merge(defaultSettings, loadJson(SETTINGS_KEY, {}));
   let state = merge(defaultState, loadJson(STATE_KEY, {}));
   let history = loadHistory();
+  let sheetRuns = [];
   let lastDisplayText = "";
   let lastObsTimerText = "";
   let lastObsTimerAt = 0;
@@ -653,7 +680,7 @@
     toast._timer = setTimeout(() => { el.className = "toast"; }, 2600);
   }
 
-  function confirmBox(title, message, okText = "OK") {
+  function confirmBox(title, message, okText = "ตกลง") {
     return new Promise((resolve) => {
       $("confirmTitle").textContent = title;
       $("confirmMessage").textContent = message;
@@ -680,6 +707,11 @@
     return p === 0 ? "0" : "." + "0".repeat(p);
   }
 
+  function statusLabel(value) {
+    const key = String(value || "READY").trim();
+    return STATUS_LABELS[key] || key || "พร้อม";
+  }
+
   function currentElapsedMs() {
     if (!state.timerRunning) return Math.max(0, Number(state.elapsedMs || 0));
     return Math.max(0, Number(state.baseElapsedMs || 0) + (performance.now() - Number(state.startPerfMs || 0)));
@@ -700,6 +732,7 @@
       status: state.status || "READY",
       labels: state.labels.slice(0, 5),
       remoteNotice: state.lastRemoteNotice || null,
+      serverNowMs: Date.now(),
       updatedAt: nowIso()
     };
   }
@@ -729,7 +762,7 @@
 
   function renderMeta() {
     if ($("finalTimeText")) $("finalTimeText").textContent = state.finalTimeText || "-";
-    if ($("statusText")) $("statusText").textContent = state.status || "READY";
+    if ($("statusText")) $("statusText").textContent = statusLabel(state.status);
     if ($("runMeta")) $("runMeta").textContent = state.runNo || "-";
     if ($("rocketMeta")) $("rocketMeta").textContent = state.rocketName || "-";
     if ($("runNoInput")) $("runNoInput").value = state.runNo || "";
@@ -738,7 +771,7 @@
     if ($("precisionSelect")) $("precisionSelect").value = String(state.precision);
     const lockChip = $("lockChip");
     if (lockChip) {
-      lockChip.textContent = state.resultLocked ? "Locked" : (state.timerRunning ? "Running" : "Ready");
+      lockChip.textContent = state.resultLocked ? "ล็อกผลแล้ว" : (state.timerRunning ? "กำลังจับเวลา" : "พร้อม");
       lockChip.className = "chip " + (state.resultLocked ? "bad" : (state.timerRunning ? "ok" : "warn"));
     }
   }
@@ -748,31 +781,37 @@
     const stop = $("btnStop");
     const arm = $("btnArm");
     if (start) {
-      start.textContent = state.timerRunning ? "RUNNING..." : "START";
+      start.textContent = state.timerRunning ? "กำลังจับเวลา..." : "เริ่มจับเวลา";
       start.disabled = !!state.timerRunning;
     }
     if (stop) {
       stop.classList.toggle("locked", !!state.resultLocked);
-      stop.textContent = state.resultLocked ? "LOCKED" : "STOP";
+      stop.textContent = state.resultLocked ? "ล็อกผลแล้ว" : "หยุดเวลา";
     }
-    if (arm) arm.textContent = state.status === "ARM" ? "SET READY" : "ARM READY";
+    if (arm) arm.textContent = state.status === "ARM" ? "ตั้งเป็นพร้อม" : "พร้อมยิง";
   }
 
   function renderLabels() {
     const panel = $("labelsPanel");
     if (!panel) return;
-    panel.innerHTML = state.labels.map((text, index) => {
+    const presetRow = `<div class="action-row" style="margin-bottom:8px">
+      ${ANNOUNCEMENT_PRESETS.map((text) => `<button class="soft tiny" data-preset-label="${esc(text)}" type="button">${esc(text)}</button>`).join("")}
+    </div>`;
+    panel.innerHTML = presetRow + state.labels.map((text, index) => {
       const n = index + 1;
       return `<div class="label-row">
-        <span>Label ${n}</span>
+        <span>ช่อง ${n}</span>
         <input data-label-input="${index}" value="${esc(text)}" placeholder="ข้อความประกาศ ${n}">
-        <button class="soft tiny" data-label-action="send" data-label-index="${index}" type="button">Send</button>
-        <button class="soft tiny" data-label-action="show" data-label-index="${index}" type="button">Show</button>
-        <button class="ghost tiny" data-label-action="hide" data-label-index="${index}" type="button">Hide</button>
-        <button class="primary tiny" data-label-action="pulse" data-label-index="${index}" type="button">Pulse 5s</button>
-        <button class="ghost tiny" data-label-action="clear" data-label-index="${index}" type="button">Clear</button>
+        <button class="soft tiny" data-label-action="send" data-label-index="${index}" type="button">บันทึก</button>
+        <button class="soft tiny" data-label-action="show" data-label-index="${index}" type="button">แสดง</button>
+        <button class="ghost tiny" data-label-action="hide" data-label-index="${index}" type="button">ซ่อน</button>
+        <button class="primary tiny" data-label-action="pulse" data-label-index="${index}" type="button">เด้ง 5 วิ</button>
+        <button class="ghost tiny" data-label-action="clear" data-label-index="${index}" type="button">ล้าง</button>
       </div>`;
     }).join("");
+    document.querySelectorAll("[data-preset-label]").forEach((button) => {
+      button.onclick = () => applyAnnouncementPreset(button.dataset.presetLabel || "");
+    });
     document.querySelectorAll("[data-label-input]").forEach((input) => {
       input.oninput = () => {
         const index = Number(input.dataset.labelInput);
@@ -794,7 +833,7 @@
       const run = item.runNo || "-";
       const rocket = item.rocketName || "-";
       const stoppedAt = formatLocalDate(item.stoppedAt);
-      return `<div class="history-item"><div><strong>Run ${esc(run)} | ${esc(rocket)}</strong><span>${esc(stoppedAt)} | ${Number(item.elapsedMs || 0).toFixed(0)} ms</span></div><div class="history-time">${esc(item.finalTime || "")}</div></div>`;
+      return `<div class="history-item"><div><strong>บั้งไฟ ${esc(run)} | ${esc(rocket)}</strong><span>${esc(stoppedAt)} | ${Number(item.elapsedMs || 0).toFixed(0)} ms</span></div><div class="history-time">${esc(item.finalTime || "")}</div></div>`;
     }).join("") : `<div class="muted small">ยังไม่มีประวัติ</div>`;
   }
 
@@ -816,15 +855,17 @@
     $("setStopAnimationHide").value = Number(settings.stopAnimationAutoHideSec || 0);
     $("setStopAnimationRestart").value = settings.stopAnimationRestartMode || "auto";
     updateObsChips();
+    updateSheetStatus(sheetRuns.length ? `${sheetRuns.length} รายการ` : (settings.webhookUrl ? "พร้อมตั้งค่า" : "ยังไม่ใส่ Webhook"), sheetRuns.length ? "ok" : "warn");
   }
 
   function renderSourceTable() {
     const table = $("sourceTable");
     if (!table) return;
+    const typeLabel = (type) => type === "Text" ? "ข้อความ" : (type === "Media" ? "มีเดีย" : type);
     table.innerHTML = SOURCE_DEFS.map((def) => `<div class="source-row">
       <strong>${esc(def.key)}</strong>
       <code>${esc(def.inputName)}</code>
-      <span class="muted small">${esc(def.type)}</span>
+      <span class="muted small">${esc(typeLabel(def.type))}</span>
       <button class="primary tiny" data-create-source="${esc(def.inputName)}" type="button">+</button>
     </div>`).join("");
     document.querySelectorAll("[data-create-source]").forEach((button) => {
@@ -838,7 +879,7 @@
   function renderRemoteChips() {
     const directCount = directRemoteCount();
     const total = Math.max(Number(mobileRemote.deviceCount || 0), directCount);
-    const text = mobileRemote.active ? `Remote ${total}` : "Remote Off";
+    const text = mobileRemote.active ? `รีโมต ${total}` : "รีโมตปิดอยู่";
     const cls = mobileRemote.active ? (total ? "ok" : "warn") : "warn";
     ["remoteChip", "remoteSettingsChip"].forEach((id) => {
       const chip = $(id);
@@ -863,9 +904,9 @@
   function startTimer() {
     if (state.resultLocked) {
       toast("ปลดล็อกผลก่อนเริ่มจับเวลาใหม่");
-      return;
+      return false;
     }
-    if (state.timerRunning) return;
+    if (state.timerRunning) return false;
     state.baseElapsedMs = Math.max(0, Number(state.elapsedMs || 0));
     state.startPerfMs = performance.now();
     state.timerRunning = true;
@@ -875,12 +916,13 @@
     saveAll();
     syncObsAll({ connect: false, quiet: true });
     pushMobileRemoteState(true);
+    return true;
   }
 
   async function stopTimer() {
     if (state.resultLocked) {
       toast("ผลถูกล็อกแล้ว");
-      return;
+      return false;
     }
     const elapsed = currentElapsedMs();
     state.elapsedMs = elapsed;
@@ -896,12 +938,13 @@
     await syncObsAll({ connect: false, quiet: true });
     pushMobileRemoteState(true);
     if (settings.enableStopAnimation) playStopAnimation().catch((err) => toast("เล่น Stop Animation ไม่สำเร็จ: " + err.message));
+    return true;
   }
 
   function unlockStop() {
     if (!state.resultLocked) {
       toast("ยังไม่มีผลที่ล็อกอยู่");
-      return;
+      return false;
     }
     state.resultLocked = false;
     state.status = "STOPPED";
@@ -909,12 +952,13 @@
     saveAll();
     syncObsAll({ connect: false, quiet: true });
     pushMobileRemoteState(true);
+    return true;
   }
 
   async function resetTimer(options = {}) {
     if (state.resultLocked && !options.skipConfirm) {
-      const ok = await confirmBox("Reset Timer", "มีผลที่ล็อกอยู่แล้ว ต้องการล้างเวลาและปลดล็อกหรือไม่?", "Reset");
-      if (!ok) return;
+      const ok = await confirmBox("รีเซ็ตเวลา", "มีผลที่ล็อกอยู่แล้ว ต้องการล้างเวลาและปลดล็อกหรือไม่?", "รีเซ็ต");
+      if (!ok) return false;
     }
     state.elapsedMs = 0;
     state.baseElapsedMs = 0;
@@ -928,6 +972,7 @@
     saveAll();
     syncObsAll({ connect: false, quiet: true });
     pushMobileRemoteState(true);
+    return true;
   }
 
   function armReady() {
@@ -958,14 +1003,14 @@
   function latestHistoryText() {
     const item = history[0];
     if (!item) return "";
-    return `Run ${item.runNo || "-"} | ${item.rocketName || "-"} | ${item.finalTime} วินาที`;
+    return `บั้งไฟ ${item.runNo || "-"} | ${item.rocketName || "-"} | ${item.finalTime} วินาที`;
   }
 
   async function copyText(text, okMessage) {
-    if (!text) return toast("ไม่มีข้อมูลให้ Copy");
+    if (!text) return toast("ไม่มีข้อมูลให้คัดลอก");
     try {
       await navigator.clipboard.writeText(text);
-      toast(okMessage || "Copy แล้ว");
+      toast(okMessage || "คัดลอกแล้ว");
     } catch (_) {
       const area = document.createElement("textarea");
       area.value = text;
@@ -975,7 +1020,7 @@
       area.select();
       document.execCommand("copy");
       area.remove();
-      toast(okMessage || "Copy แล้ว");
+      toast(okMessage || "คัดลอกแล้ว");
     }
   }
 
@@ -994,8 +1039,192 @@
     URL.revokeObjectURL(a.href);
   }
 
+  function updateSheetStatus(text, cls = "warn") {
+    const chip = $("sheetStatusChip");
+    if (!chip) return;
+    chip.textContent = text;
+    chip.className = "chip " + cls;
+  }
+
+  function downloadAsset(path, filename) {
+    const a = document.createElement("a");
+    a.href = path;
+    a.download = filename || "";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  async function setupSheetBridge() {
+    saveSettingsFromInputs(false);
+    if (!settings.webhookUrl) {
+      updateSheetStatus("ยังไม่ใส่ Webhook", "bad");
+      return toast("ใส่ลิงก์ Apps Script / Webhook ก่อน");
+    }
+    updateSheetStatus("กำลังติดตั้ง...", "warn");
+    try {
+      const res = await remoteJsonp("setup", { app: "bangfai" }, 15000);
+      updateSheetStatus("พร้อมใช้งาน", "ok");
+      toast(`เตรียม Sheet แล้ว (${res.version || "Apps Script"})`);
+      await loadSheetRuns(true);
+      return res;
+    } catch (err) {
+      updateSheetStatus("ติดตั้งไม่สำเร็จ", "bad");
+      toast("ติดตั้ง/ซ่อม Sheet ไม่สำเร็จ: " + err.message);
+      return null;
+    }
+  }
+
+  async function loadSheetRuns(quiet = false) {
+    saveSettingsFromInputs(false);
+    if (!settings.webhookUrl) {
+      updateSheetStatus("ยังไม่ใส่ Webhook", "bad");
+      if (!quiet) toast("ใส่ลิงก์ Apps Script / Webhook ก่อนโหลดรายชื่อ");
+      return [];
+    }
+    updateSheetStatus("กำลังโหลด...", "warn");
+    try {
+      const res = await remoteJsonp("sheetListRuns", { limit: 800 }, 15000);
+      sheetRuns = Array.isArray(res.runs) ? res.runs : [];
+      updateSheetStatus(`${sheetRuns.length} รายการ`, sheetRuns.length ? "ok" : "warn");
+      if (!quiet) toast(`โหลดรายชื่อบั้งไฟ ${sheetRuns.length} รายการ`);
+      if (!state.runNo && sheetRuns[0]) {
+        applySheetRun(sheetRuns[0]);
+        await syncObsAll({ connect: false, quiet: true });
+        pushMobileRemoteState(true);
+      }
+      return sheetRuns;
+    } catch (err) {
+      updateSheetStatus("โหลดไม่สำเร็จ", "bad");
+      if (!quiet) toast("โหลดรายชื่อจาก Sheet ไม่สำเร็จ: " + err.message);
+      return [];
+    }
+  }
+
+  function applySheetRun(run) {
+    if (!run) return;
+    state.runNo = String(run.runNo || "").trim();
+    state.rocketName = String(run.rocketName || run.team || "").trim();
+    state.elapsedMs = 0;
+    state.baseElapsedMs = 0;
+    state.startPerfMs = 0;
+    state.timerRunning = false;
+    state.resultLocked = false;
+    state.finalTimeText = "";
+    state.status = String(run.status || "READY").trim() || "READY";
+    lastDisplayText = "";
+    renderAll();
+    saveAll();
+  }
+
+  function incrementRunNo(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "001";
+    const match = raw.match(/^(.*?)(\d+)$/);
+    if (!match) return raw + " 1";
+    const prefix = match[1] || "";
+    const digits = match[2];
+    const next = String(Number(digits) + 1).padStart(digits.length, "0");
+    return prefix + next;
+  }
+
+  function nextSheetRun() {
+    const current = String(state.runNo || "").trim();
+    if (!sheetRuns.length) return null;
+    if (!current) return sheetRuns[0];
+    const index = sheetRuns.findIndex((run) => String(run.runNo || "").trim() === current);
+    if (index >= 0 && index + 1 < sheetRuns.length) return sheetRuns[index + 1];
+    return null;
+  }
+
+  function currentSheetPayload(reason = "SAVE_TIME") {
+    const elapsedMs = Math.round(Number(state.elapsedMs || currentElapsedMs() || 0));
+    const finalTime = state.finalTimeText || formatTime(elapsedMs);
+    return {
+      savedAt: nowIso(),
+      runNo: String(state.runNo || "").trim(),
+      rocketName: String(state.rocketName || "").trim(),
+      team: String(state.rocketName || "").trim(),
+      finalTime,
+      elapsedMs,
+      precision: state.precision,
+      status: state.status || (state.resultLocked ? "LOCKED" : "READY"),
+      reason,
+      labels: state.labels.slice(0, 5),
+      source: "PepsLive_BangFai_Timer_Dock"
+    };
+  }
+
+  async function saveSheetTime(reason = "SAVE_TIME", options = {}) {
+    const quiet = !!options.quiet;
+    saveSettingsFromInputs(false);
+    if (!settings.webhookUrl) {
+      updateSheetStatus("ยังไม่ใส่ Webhook", "bad");
+      if (!quiet) toast("ใส่ลิงก์ Apps Script / Webhook ก่อนบันทึกเวลา");
+      return false;
+    }
+    if (state.timerRunning) {
+      if (!quiet) toast("หยุดเวลาก่อน แล้วค่อยบันทึกลง Sheet");
+      return false;
+    }
+    if (!state.runNo) {
+      if (!quiet) toast("ใส่ลำดับบั้งไฟก่อนบันทึกลง Sheet");
+      return false;
+    }
+    if (!state.finalTimeText && Number(state.elapsedMs || 0) <= 0) {
+      if (!quiet) toast("ยังไม่มีเวลาให้บันทึก");
+      return false;
+    }
+    updateSheetStatus("กำลังบันทึก...", "warn");
+    try {
+      const payload = currentSheetPayload(reason);
+      await remoteJsonp("sheetSaveResult", payload, 15000);
+      updateSheetStatus("บันทึกแล้ว", "ok");
+      if (!quiet) toast("บันทึกเวลาลง Google Sheet แล้ว");
+      return true;
+    } catch (err) {
+      updateSheetStatus("บันทึกไม่สำเร็จ", "bad");
+      if (!quiet) toast("บันทึกลง Sheet ไม่สำเร็จ: " + err.message);
+      return false;
+    }
+  }
+
+  async function nextRun() {
+    if (state.timerRunning) {
+      toast("หยุดเวลาก่อน แล้วค่อยไปบั้งไฟถัดไป");
+      return;
+    }
+    if ((state.resultLocked || state.finalTimeText) && settings.webhookUrl) {
+      await saveSheetTime("NEXT_RUN", { quiet: true });
+    }
+    if (!sheetRuns.length && settings.webhookUrl) {
+      await loadSheetRuns(true);
+    }
+    const run = nextSheetRun();
+    if (run) {
+      applySheetRun(run);
+      toast(`พร้อมบั้งไฟ ${state.runNo || "-"} แล้ว`);
+    } else {
+      state.runNo = incrementRunNo(state.runNo);
+      state.rocketName = "";
+      state.elapsedMs = 0;
+      state.baseElapsedMs = 0;
+      state.startPerfMs = 0;
+      state.timerRunning = false;
+      state.resultLocked = false;
+      state.finalTimeText = "";
+      state.status = "READY";
+      lastDisplayText = "";
+      renderAll();
+      saveAll();
+      toast(`เพิ่มเป็นบั้งไฟ ${state.runNo} แล้ว`);
+    }
+    await syncObsAll({ connect: false, quiet: true });
+    pushMobileRemoteState(true);
+  }
+
   async function clearHistory() {
-    const ok = await confirmBox("Clear History", "ล้างประวัติผลจับเวลาทั้งหมดหรือไม่?", "Clear");
+    const ok = await confirmBox("ล้างประวัติ", "ล้างประวัติผลจับเวลาทั้งหมดหรือไม่?", "ล้าง");
     if (!ok) return;
     history = [];
     renderHistory();
@@ -1039,6 +1268,27 @@
         try { await setText(sourceName, ""); } catch (_) {}
       }
       toast(`ล้าง Label ${index + 1} แล้ว`);
+    }
+    syncObsAll({ connect: false, quiet: true });
+    pushMobileRemoteState(true);
+  }
+
+  async function applyAnnouncementPreset(text, index = 0, pulse = true) {
+    const message = String(text || "").trim();
+    if (!message) return;
+    const safeIndex = Math.max(0, Math.min(4, Number(index || 0)));
+    state.labels[safeIndex] = message;
+    renderLabels();
+    saveAll();
+    if (obs.connected) {
+      try {
+        if (pulse) await pulseLabel(safeIndex);
+        else await setText(`PEPS_BF_Label${safeIndex + 1}`, message);
+      } catch (err) {
+        toast("ส่งข้อความประกาศไม่สำเร็จ: " + err.message);
+      }
+    } else {
+      toast("เลือกข้อความประกาศแล้ว: " + message);
     }
     syncObsAll({ connect: false, quiet: true });
     pushMobileRemoteState(true);
@@ -1090,7 +1340,7 @@
     settings.stopAnimationRestartMode = $("setStopAnimationRestart").value || "auto";
     settings.precision = state.precision;
     saveAll();
-    if (showToast) toast("บันทึก Settings แล้ว");
+    if (showToast) toast("บันทึกการตั้งค่าแล้ว");
   }
 
   function normalizedObsUrl() {
@@ -1141,7 +1391,7 @@
     }
     obs.connected = false;
     obs.identified = false;
-    updateObsChips("Connecting");
+    updateObsChips("กำลังเชื่อม");
     return new Promise((resolve, reject) => {
       let settled = false;
       let ws;
@@ -1394,7 +1644,7 @@
 
   function updateObsChips(statusText) {
     const connected = obs.connected && obs.ws && obs.ws.readyState === 1;
-    const text = statusText || (connected ? "Connected" : "Disconnected");
+    const text = statusText || (connected ? "เชื่อมแล้ว" : "ยังไม่เชื่อม");
     ["obsChip", "obsSettingsChip"].forEach((id) => {
       const chip = $(id);
       if (!chip) return;
@@ -1456,7 +1706,7 @@
     conn.on("open", () => {
       pruneDirectRemoteConns();
       sendDirectRemoteState();
-      renderMobileRemoteModal("Direct connected");
+      renderMobileRemoteModal("เชื่อมตรงแล้ว");
     });
     conn.on("data", async (data) => {
       try {
@@ -1473,11 +1723,11 @@
     });
     conn.on("close", () => {
       pruneDirectRemoteConns();
-      renderMobileRemoteModal("Direct ready");
+      renderMobileRemoteModal("พร้อมเชื่อมตรง");
     });
     conn.on("error", (err) => {
       mobileRemote.peerError = String((err && (err.type || err.message)) || err || "direct_error");
-      renderMobileRemoteModal("Direct error", true);
+      renderMobileRemoteModal("เชื่อมตรงมีปัญหา", true);
     });
   }
 
@@ -1500,13 +1750,13 @@
         mobileRemote.peerReady = true;
         mobileRemote.peerId = id;
         sendDirectRemoteState();
-        renderMobileRemoteModal("Direct ready");
+        renderMobileRemoteModal("พร้อมเชื่อมตรง");
       });
       peer.on("connection", setupDirectRemoteConn);
       peer.on("error", (err) => {
         mobileRemote.peerReady = false;
         mobileRemote.peerError = String((err && (err.type || err.message)) || err || "direct_error");
-        renderMobileRemoteModal("Direct error", true);
+        renderMobileRemoteModal("เชื่อมตรงมีปัญหา", true);
       });
       peer.on("disconnected", () => {
         mobileRemote.peerReady = false;
@@ -1565,7 +1815,7 @@
     mobileRemote.active = true;
     saveMobileRemoteSession();
     $("remoteBackdrop").classList.add("show");
-    renderMobileRemoteModal(reused ? "Direct ready" : "Opening room");
+    renderMobileRemoteModal(reused ? "พร้อมเชื่อมตรง" : "กำลังเปิดห้อง");
     startDirectRemoteHost();
     startMobileRemotePolling();
     if (settings.webhookUrl) {
@@ -1575,11 +1825,11 @@
         mobileRemote.deviceCount = Number(res.deviceCount || mobileRemote.deviceCount || 0);
         mobileRemote.devices = res.devices || [];
       } catch (err) {
-        renderMobileRemoteModal("Direct ready | Webhook error", true);
+        renderMobileRemoteModal("เชื่อมตรงพร้อม | Webhook มีปัญหา", true);
       }
     }
     await pushMobileRemoteState(true);
-    renderMobileRemoteModal("Ready");
+    renderMobileRemoteModal("พร้อมใช้งาน");
     renderRemoteChips();
   }
 
@@ -1592,25 +1842,25 @@
     await openMobileRemote(true);
   }
 
-  function renderMobileRemoteModal(status = "Ready", warn = false) {
+  function renderMobileRemoteModal(status = "พร้อมใช้งาน", warn = false) {
     const body = $("remoteModalBody");
     if (!body || !mobileRemote.room) return;
     mobileRemote.link = buildRemoteLink(mobileRemote.room);
     const qr = "https://api.qrserver.com/v1/create-qr-code/?size=210x210&margin=10&data=" + encodeURIComponent(mobileRemote.link);
     const total = Math.max(Number(mobileRemote.deviceCount || 0), directRemoteCount());
-    const devices = (mobileRemote.devices || []).slice(0, 3).map((item) => item.label || item.sender || "Mobile");
-    if (directRemoteCount()) devices.push("Direct " + directRemoteCount());
+    const devices = (mobileRemote.devices || []).slice(0, 3).map((item) => item.label || item.sender || "มือถือ");
+    if (directRemoteCount()) devices.push("เชื่อมตรง " + directRemoteCount());
     body.innerHTML = `<div class="qr-card">
       <div class="room-code">${esc(mobileRemote.room)}</div>
-      <img class="qr" src="${qr}" alt="Mobile Remote QR">
-      <span class="chip ${warn ? "warn" : "ok"}">${esc(status)} | Mobile ${total}</span>
+      <img class="qr" src="${qr}" alt="QR รีโมตมือถือ">
+      <span class="chip ${warn ? "warn" : "ok"}">${esc(status)} | มือถือ ${total}</span>
     </div>
     <div class="stack">
-      <label>Remote Link
-        <div class="copy-grid"><input id="remoteLinkInput" readonly value="${esc(mobileRemote.link)}"><button id="btnCopyRemoteInline" class="soft" type="button">Copy</button></div>
+      <label>ลิงก์รีโมต
+        <div class="copy-grid"><input id="remoteLinkInput" readonly value="${esc(mobileRemote.link)}"><button id="btnCopyRemoteInline" class="soft" type="button">คัดลอก</button></div>
       </label>
-      <div class="metric"><span>Connected Devices</span><b>${esc(devices.join(", ") || "-")}</b></div>
-      <div class="metric"><span>Direct Status</span><b>${esc(mobileRemote.peerReady ? "Ready" : (mobileRemote.peerError || "Waiting"))}</b></div>
+      <div class="metric"><span>เครื่องที่เชื่อมอยู่</span><b>${esc(devices.join(", ") || "-")}</b></div>
+      <div class="metric"><span>สถานะเชื่อมตรง</span><b>${esc(mobileRemote.peerReady ? "พร้อม" : (mobileRemote.peerError || "รอเชื่อม"))}</b></div>
     </div>`;
     const copy = $("btnCopyRemoteInline");
     if (copy) copy.onclick = copyRemoteLink;
@@ -1618,7 +1868,7 @@
   }
 
   async function copyRemoteLink() {
-    await copyText(mobileRemote.link || "", "Copy Mobile Remote link แล้ว");
+    await copyText(mobileRemote.link || "", "คัดลอกลิงก์รีโมตแล้ว");
   }
 
   function remoteUnsupportedAction(err) {
@@ -1740,7 +1990,7 @@
     const notice = {
       id: String((command && command.id) || ("notice_" + Date.now())),
       action: String(action || ""),
-      message: String(message || (ok ? "Command complete" : "Command failed")),
+      message: String(message || (ok ? "ทำคำสั่งสำเร็จ" : "ทำคำสั่งไม่สำเร็จ")),
       ok: !!ok,
       at: nowIso()
     };
@@ -1756,45 +2006,53 @@
     const action = command.action || command.type || command.command;
     let notice = null;
     if (action === "timerStart") {
-      startTimer();
-      notice = remoteCommandDone(command, action, "เริ่มจับเวลาแล้ว");
+      const ok = startTimer();
+      notice = remoteCommandDone(command, action, ok ? "เริ่มจับเวลาแล้ว" : "เริ่มจับเวลาไม่สำเร็จ", ok);
     }
     else if (action === "timerStop") {
-      await stopTimer();
-      notice = remoteCommandDone(command, action, "หยุดเวลาแล้ว");
+      const ok = await stopTimer();
+      notice = remoteCommandDone(command, action, ok ? "หยุดเวลาแล้ว" : "หยุดเวลาไม่สำเร็จ", ok);
     }
     else if (action === "timerReset") {
-      await resetTimer({ skipConfirm: !!command.force });
-      notice = remoteCommandDone(command, action, "รีเซ็ตเวลาแล้ว");
+      const ok = await resetTimer({ skipConfirm: !!command.force });
+      notice = remoteCommandDone(command, action, ok ? "รีเซ็ตเวลาแล้ว" : "รีเซ็ตเวลาไม่สำเร็จ", ok);
+    }
+    else if (action === "nextRun") {
+      await nextRun();
+      notice = remoteCommandDone(command, action, "พร้อมบั้งไฟถัดไปแล้ว");
+    }
+    else if (action === "saveTime") {
+      const ok = await saveSheetTime("REMOTE_SAVE_TIME", { quiet: true });
+      notice = remoteCommandDone(command, action, ok ? "บันทึกเวลาลง Sheet แล้ว" : "บันทึกเวลาลง Sheet ไม่สำเร็จ", ok);
     }
     else if (action === "timerUnlock") {
-      unlockStop();
-      notice = remoteCommandDone(command, action, "ปลดล็อกผลแล้ว");
+      const ok = unlockStop();
+      notice = remoteCommandDone(command, action, ok ? "ปลดล็อกผลแล้ว" : "ปลดล็อกผลไม่สำเร็จ", ok);
     }
     else if (action === "setPrecision") {
       setPrecision(command.precision);
-      notice = remoteCommandDone(command, action, "บันทึก Precision แล้ว");
+      notice = remoteCommandDone(command, action, "บันทึกทศนิยมเวลาแล้ว");
     }
     else if (action === "setRunNo") {
       state.runNo = String(command.runNo || "");
       renderAll();
       saveAll();
       await syncObsAll({ connect: false, quiet: true });
-      notice = remoteCommandDone(command, action, "บันทึก Run No แล้ว");
+      notice = remoteCommandDone(command, action, "บันทึกลำดับบั้งไฟแล้ว");
     }
     else if (action === "setRocketName") {
       state.rocketName = String(command.rocketName || "");
       renderAll();
       saveAll();
       await syncObsAll({ connect: false, quiet: true });
-      notice = remoteCommandDone(command, action, "บันทึก Rocket Name แล้ว");
+      notice = remoteCommandDone(command, action, "บันทึกชื่อทีมแล้ว");
     }
     else if (action === "setStatus") {
       state.status = String(command.status || "READY");
       renderAll();
       saveAll();
       await syncObsAll({ connect: false, quiet: true });
-      notice = remoteCommandDone(command, action, "บันทึก Status แล้ว");
+      notice = remoteCommandDone(command, action, "บันทึกสถานะแล้ว");
     }
     else if (action === "setRunInfo") {
       state.runNo = String(command.runNo || "");
@@ -1820,6 +2078,11 @@
       saveAll();
       await syncObsAll({ connect: false, quiet: true });
       notice = remoteCommandDone(command, action, "บันทึกข้อความประกาศทั้งหมดแล้ว");
+    }
+    else if (action === "applyPreset") {
+      const index = Math.max(0, Math.min(4, Number(command.index || 0)));
+      await applyAnnouncementPreset(command.text || "", index, command.pulse !== false);
+      notice = remoteCommandDone(command, action, "ส่งข้อความประกาศแล้ว");
     }
     else if (action === "showLabel") {
       const index = Number(command.index || 0);
@@ -1884,45 +2147,52 @@
     let pendingCommand = null;
     let lastNoticeId = "";
     let phoneMessageHoldUntil = 0;
+    let phoneAudioCtx = null;
+    const phoneClock = { elapsedMs: 0, precision: 3, running: false, appliedAt: performance.now() };
     const emptyState = () => ({ timeText: "0.000", finalTimeText: "", status: "READY", runNo: "", rocketName: "", precision: 3, timerRunning: false, resultLocked: false, labels: ["", "", "", "", ""] });
     const stateNow = () => Object.assign(emptyState(), phoneState || {});
 
     document.body.className = "remote-mode";
     document.body.innerHTML = `<main class="phone-shell">
       <header class="phone-head">
-        <div><h1>Bang Fai Remote</h1><p>Room <b>${esc(room || "------")}</b></p></div>
-        <span id="phoneConn" class="chip warn">Connecting</span>
+        <div><h1>รีโมตบั้งไฟ</h1><p>ห้อง <b>${esc(room || "------")}</b></p></div>
+        <span id="phoneConn" class="chip warn">กำลังเชื่อม</span>
       </header>
       <section class="phone-card">
         <div id="phoneTime" class="phone-time">0.000</div>
         <div class="final-line remote-secondary">
-          <div class="metric"><span>Final</span><b id="phoneFinal">-</b></div>
-          <div class="metric"><span>Status</span><b id="phoneStatus">READY</b></div>
-          <div class="metric"><span>Run</span><b id="phoneRun">-</b></div>
+          <div class="metric"><span>เวลาสรุป</span><b id="phoneFinal">-</b></div>
+          <div class="metric"><span>สถานะ</span><b id="phoneStatus">READY</b></div>
+          <div class="metric"><span>บั้งไฟ</span><b id="phoneRun">-</b></div>
         </div>
       </section>
       <section class="phone-card">
-        <button id="phoneStop" class="danger phone-stop" type="button">STOP</button>
+        <button id="phoneStop" class="danger phone-stop" type="button">หยุดเวลา</button>
         <div class="phone-actions three remote-secondary" style="margin-top:8px">
-          <button id="phoneStart" class="success" type="button">START</button>
-          <button id="phoneReset" class="soft" type="button">RESET</button>
-          <button id="phoneUnlock" class="ghost" type="button">UNLOCK</button>
-          <button id="phoneSync" class="soft" type="button">SYNC OBS</button>
-          <button id="phoneTestFx" class="primary" type="button">TEST FX</button>
-          <button id="phoneBigStop" class="ghost" type="button">BIG STOP</button>
+          <button id="phoneStart" class="success" type="button">เริ่ม</button>
+          <button id="phoneReset" class="soft" type="button">รีเซ็ต</button>
+          <button id="phoneNextRun" class="primary" type="button">บั้งไฟถัดไป</button>
+          <button id="phoneSaveTime" class="soft" type="button">บันทึกเวลา</button>
+          <button id="phoneUnlock" class="ghost" type="button">ปลดล็อก</button>
+          <button id="phoneSync" class="soft" type="button">ซิงก์ OBS</button>
+          <button id="phoneTestFx" class="primary" type="button">ทดสอบ FX</button>
+          <button id="phoneBigStop" class="ghost" type="button">ปุ่มหยุดใหญ่</button>
         </div>
       </section>
       <section class="phone-card remote-secondary">
         <div class="remote-mini-grid">
-          <label>Precision<select id="phonePrecision"><option value="0">0</option><option value="1">.0</option><option value="2">.00</option><option value="3">.000</option><option value="4">.0000</option></select></label>
-          <label>Status<select id="phoneStatusSelect"><option>READY</option><option>ARM</option><option>LAUNCH</option><option>RUNNING</option><option>STOPPED</option><option>LOCKED</option><option>RESET</option></select></label>
-          <label>Run No<input id="phoneRunInput" placeholder="001"></label>
-          <label>Rocket Name<input id="phoneRocketInput" placeholder="บั้งไฟ A"></label>
+          <label>ทศนิยมเวลา<select id="phonePrecision"><option value="0">0</option><option value="1">.0</option><option value="2">.00</option><option value="3">.000</option><option value="4">.0000</option></select></label>
+          <label>สถานะ<select id="phoneStatusSelect"><option value="READY">พร้อม</option><option value="ARM">พร้อมยิง</option><option value="LAUNCH">ยิงแล้ว</option><option value="RUNNING">กำลังจับเวลา</option><option value="STOPPED">หยุดแล้ว</option><option value="LOCKED">ล็อกผล</option><option value="RESET">รีเซ็ต</option></select></label>
+          <label>ลำดับบั้งไฟ<input id="phoneRunInput" placeholder="001"></label>
+          <label>ทีม / ชื่อบั้งไฟ<input id="phoneRocketInput" placeholder="บั้งไฟ A"></label>
         </div>
-        <button id="phoneApplyInfo" class="primary" type="button" style="margin-top:10px;width:100%">SAVE RUN INFO</button>
+        <button id="phoneApplyInfo" class="primary" type="button" style="margin-top:10px;width:100%">บันทึกข้อมูลบั้งไฟ</button>
       </section>
       <section class="phone-card remote-secondary">
-        <div class="section-title"><h3>Labels</h3><div class="action-row"><button id="phoneSaveLabels" class="soft tiny" type="button">Save All</button><button id="phoneRefresh" class="ghost tiny" type="button">Refresh</button></div></div>
+        <div class="section-title"><h3>ข้อความประกาศ</h3><div class="action-row"><button id="phoneSaveLabels" class="soft tiny" type="button">บันทึกทั้งหมด</button><button id="phoneRefresh" class="ghost tiny" type="button">รีเฟรช</button></div></div>
+        <div class="action-row" style="margin-bottom:8px">
+          ${ANNOUNCEMENT_PRESETS.map((text) => `<button class="soft tiny" data-phone-preset="${esc(text)}" type="button">${esc(text)}</button>`).join("")}
+        </div>
         <div id="phoneLabels"></div>
       </section>
       <section class="phone-card"><div id="phoneMessage" class="muted small">พร้อมเชื่อมต่อ</div></section>
@@ -1953,7 +2223,64 @@
       const el = $(id);
       if (el && document.activeElement !== el) el.value = value;
     };
-    const labelCommandName = (cmd, label) => label || (cmd && (cmd.action || cmd.type || cmd.command)) || "command";
+    const applyPhoneClockState = (s) => {
+      let elapsedMs = Number(s.elapsedMs || 0);
+      if (!elapsedMs && s.timeText) elapsedMs = Number(s.timeText) * 1000;
+      if (!Number.isFinite(elapsedMs)) elapsedMs = 0;
+      if (s.timerRunning && s.serverNowMs) elapsedMs += Math.max(0, Date.now() - Number(s.serverNowMs || Date.now()));
+      phoneClock.elapsedMs = Math.max(0, elapsedMs);
+      phoneClock.precision = clampPrecision(s.precision);
+      phoneClock.running = !!s.timerRunning;
+      phoneClock.appliedAt = performance.now();
+      updatePhoneClock();
+    };
+    const updatePhoneClock = () => {
+      const el = $("phoneTime");
+      if (!el) return;
+      const elapsed = phoneClock.running
+        ? phoneClock.elapsedMs + Math.max(0, performance.now() - phoneClock.appliedAt)
+        : phoneClock.elapsedMs;
+      el.textContent = formatTime(elapsed, phoneClock.precision);
+    };
+    const phoneClockLoop = () => {
+      updatePhoneClock();
+      requestAnimationFrame(phoneClockLoop);
+    };
+    const armPhoneFeedback = () => {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!phoneAudioCtx) phoneAudioCtx = new AudioContextClass();
+        if (phoneAudioCtx.state === "suspended") phoneAudioCtx.resume().catch(() => {});
+      } catch (_) {}
+    };
+    const playPhoneTone = (action) => {
+      try {
+        armPhoneFeedback();
+        if (!phoneAudioCtx) return;
+        const now = phoneAudioCtx.currentTime;
+        const osc = phoneAudioCtx.createOscillator();
+        const gain = phoneAudioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = action === "timerStop" ? 880 : 660;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(phoneAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } catch (_) {}
+    };
+    const notifyPhoneSuccess = (notice) => {
+      if (!notice || notice.ok === false) return;
+      if (!["timerStop", "timerReset", "nextRun", "saveTime"].includes(notice.action)) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate(notice.action === "timerStop" ? [90, 50, 90] : [70, 40, 70]);
+      } catch (_) {}
+      playPhoneTone(notice.action);
+    };
+    const labelCommandName = (cmd, label) => label || (cmd && (cmd.action || cmd.type || cmd.command)) || "คำสั่ง";
     const applyRemoteNotice = (source) => {
       const notice = source && source.remoteNotice;
       if (!notice || !notice.id || notice.id === lastNoticeId) return;
@@ -1963,6 +2290,7 @@
       lastNoticeId = notice.id;
       pendingCommand = null;
       setMessage((notice.ok === false ? "ไม่สำเร็จ: " : "สำเร็จ: ") + (notice.message || "Dock อัปเดตแล้ว"), notice.ok === false, 6000);
+      notifyPhoneSuccess(notice);
     };
     const collectPhoneLabels = () => {
       const labels = [];
@@ -1977,8 +2305,8 @@
       runNo: $("phoneRunInput").value,
       rocketName: $("phoneRocketInput").value,
       status: $("phoneStatusSelect").value
-    }, "Run Info");
-    const sendAllLabels = () => sendCommand({ action: "setLabels", labels: collectPhoneLabels() }, "Labels");
+    }, "ข้อมูลบั้งไฟ");
+    const sendAllLabels = () => sendCommand({ action: "setLabels", labels: collectPhoneLabels() }, "ข้อความประกาศ");
     const postFallback = async (action, payload) => {
       if (!webhook || !fetch) throw new Error("missing_webhook");
       const body = { action, payload };
@@ -1996,6 +2324,7 @@
       });
     };
     const sendCommand = async (cmd, label) => {
+      armPhoneFeedback();
       const finalCmd = makeCmd({ ...cmd });
       if (finalCmd.action === "timerReset") {
         if (stateNow().resultLocked && !confirm("รีเซ็ตเวลาและปลดล็อกผลที่ล็อกอยู่หรือไม่?")) return;
@@ -2033,16 +2362,16 @@
     };
     const renderPhone = () => {
       const s = stateNow();
-      $("phoneTime").textContent = s.timeText || "0.000";
+      applyPhoneClockState(s);
       $("phoneFinal").textContent = s.finalTimeText || "-";
-      $("phoneStatus").textContent = s.status || "READY";
+      $("phoneStatus").textContent = statusLabel(s.status);
       $("phoneRun").textContent = s.runNo || "-";
       setInputValue("phonePrecision", String(clampPrecision(s.precision)));
       setInputValue("phoneStatusSelect", s.status || "READY");
       setInputValue("phoneRunInput", s.runNo || "");
       setInputValue("phoneRocketInput", s.rocketName || "");
-      $("phoneStart").textContent = s.timerRunning ? "RUNNING" : "START";
-      $("phoneStop").textContent = s.resultLocked ? "LOCKED" : "STOP";
+      $("phoneStart").textContent = s.timerRunning ? "กำลังจับ" : "เริ่ม";
+      $("phoneStop").textContent = s.resultLocked ? "ล็อกผลแล้ว" : "หยุดเวลา";
       const labels = Array.isArray(s.labels) ? s.labels.slice(0, 5) : ["", "", "", "", ""];
       while (labels.length < 5) labels.push("");
       const activeLabel = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.phoneLabel;
@@ -2050,11 +2379,11 @@
       $("phoneLabels").innerHTML = labels.map((text, index) => {
         const n = index + 1;
         return `<div class="remote-label-row">
-          <input data-phone-label="${index}" value="${esc(text)}" placeholder="Label ${n}">
-          <button class="soft tiny" data-phone-label-action="send" data-phone-label-index="${index}" type="button">Send</button>
-          <button class="soft tiny" data-phone-label-action="show" data-phone-label-index="${index}" type="button">Show</button>
-          <button class="ghost tiny" data-phone-label-action="hide" data-phone-label-index="${index}" type="button">Hide</button>
-          <button class="primary tiny" data-phone-label-action="pulse" data-phone-label-index="${index}" type="button">Pulse</button>
+          <input data-phone-label="${index}" value="${esc(text)}" placeholder="ข้อความ ${n}">
+          <button class="soft tiny" data-phone-label-action="send" data-phone-label-index="${index}" type="button">บันทึก</button>
+          <button class="soft tiny" data-phone-label-action="show" data-phone-label-index="${index}" type="button">แสดง</button>
+          <button class="ghost tiny" data-phone-label-action="hide" data-phone-label-index="${index}" type="button">ซ่อน</button>
+          <button class="primary tiny" data-phone-label-action="pulse" data-phone-label-index="${index}" type="button">เด้ง</button>
         </div>`;
       }).join("");
       document.querySelectorAll("[data-phone-label-action]").forEach((button) => {
@@ -2063,10 +2392,10 @@
           const input = document.querySelector(`[data-phone-label="${index}"]`);
           const text = input ? input.value : "";
           const action = button.dataset.phoneLabelAction;
-          if (action === "send") sendCommand({ action: "setLabelText", index, text }, `Label ${index + 1}`);
-          if (action === "show") sendCommand({ action: "showLabel", index }, `Show Label ${index + 1}`);
-          if (action === "hide") sendCommand({ action: "hideLabel", index }, `Hide Label ${index + 1}`);
-          if (action === "pulse") sendCommand({ action: "pulseLabel", index }, `Pulse Label ${index + 1}`);
+          if (action === "send") sendCommand({ action: "setLabelText", index, text }, `ข้อความ ${index + 1}`);
+          if (action === "show") sendCommand({ action: "showLabel", index }, `แสดงข้อความ ${index + 1}`);
+          if (action === "hide") sendCommand({ action: "hideLabel", index }, `ซ่อนข้อความ ${index + 1}`);
+          if (action === "pulse") sendCommand({ action: "pulseLabel", index }, `เด้งข้อความ ${index + 1}`);
         };
       });
     };
@@ -2074,23 +2403,23 @@
       if (data && data.type === "commandAck") {
         if (data.state) phoneState = data.state;
         else if (data.notice) phoneState = Object.assign(stateNow(), { remoteNotice: data.notice });
-        setConn("Direct");
+        setConn("เชื่อมตรง");
         renderPhone();
         applyRemoteNotice(data.state || { remoteNotice: data.notice });
         return;
       }
       if (data && data.type === "stateUpdate" && data.state) {
         phoneState = data.state;
-        setConn("Direct");
+        setConn("เชื่อมตรง");
         renderPhone();
         applyRemoteNotice(data.state);
-        setIdleMessage("พร้อมควบคุมผ่าน Direct");
+        setIdleMessage("พร้อมควบคุมผ่านการเชื่อมตรง");
       }
     };
     const connectDirect = () => {
       if (!peerId || directConnecting || (directConn && directConn.open)) return false;
       if (typeof Peer === "undefined") {
-        setConn("No Direct", true);
+        setConn("ไม่มี Direct", true);
         return false;
       }
       directConnecting = true;
@@ -2102,21 +2431,21 @@
             directConn = directPeer.connect(peerId);
             directConn.on("open", () => {
               directConnecting = false;
-              setConn("Direct");
+              setConn("เชื่อมตรง");
               directConn.send({ type: "requestState" });
             });
             directConn.on("data", handleDirectData);
-            directConn.on("close", () => { directConn = null; setConn("Offline", true); setTimeout(connectDirect, 1800); });
-            directConn.on("error", () => { directConn = null; directConnecting = false; setConn("Direct Error", true); });
+            directConn.on("close", () => { directConn = null; setConn("หลุด", true); setTimeout(connectDirect, 1800); });
+            directConn.on("error", () => { directConn = null; directConnecting = false; setConn("Direct มีปัญหา", true); });
           } catch (_) {
             directConnecting = false;
           }
         });
-        directPeer.on("error", () => { directConnecting = false; setConn("Direct Error", true); });
+        directPeer.on("error", () => { directConnecting = false; setConn("Direct มีปัญหา", true); });
         return true;
       } catch (_) {
         directConnecting = false;
-        setConn("Direct Error", true);
+        setConn("Direct มีปัญหา", true);
         return false;
       }
     };
@@ -2149,7 +2478,7 @@
         return;
       }
       try {
-        const res = await remoteJsonpPhone("remoteStateGet", { room, sender: makeRemoteSenderId(), label: "Bang Fai Remote", userAgent: navigator.userAgent || "" }, 9000);
+        const res = await remoteJsonpPhone("remoteStateGet", { room, sender: makeRemoteSenderId(), label: "รีโมตบั้งไฟ", userAgent: navigator.userAgent || "" }, 9000);
         if (res.state) phoneState = res.state;
         setConn("Webhook");
         renderPhone();
@@ -2158,32 +2487,38 @@
       } catch (err) {
         if (remoteUnsupportedAction(err)) {
           stateMode = "legacy";
-          try { await sendCommand({ action: "requestState" }, "Request State"); } catch (_) {}
+          try { await sendCommand({ action: "requestState" }, "ขอสถานะ"); } catch (_) {}
           return fetchLegacyState().catch(() => {});
         }
         setMessage("ยังดึงสถานะไม่ได้: " + err.message, true, 6000);
       }
     };
 
-    $("phoneStop").onclick = () => sendCommand({ action: "timerStop" }, "STOP");
-    $("phoneStart").onclick = () => sendCommand({ action: "timerStart" }, "START");
-    $("phoneReset").onclick = () => sendCommand({ action: "timerReset" }, "RESET");
-    $("phoneUnlock").onclick = () => sendCommand({ action: "timerUnlock" }, "UNLOCK");
-    $("phoneSync").onclick = () => sendCommand({ action: "syncObs" }, "SYNC OBS");
-    $("phoneTestFx").onclick = () => sendCommand({ action: "testStopFx" }, "TEST FX");
+    $("phoneStop").onclick = () => sendCommand({ action: "timerStop" }, "หยุดเวลา");
+    $("phoneStart").onclick = () => sendCommand({ action: "timerStart" }, "เริ่มจับเวลา");
+    $("phoneReset").onclick = () => sendCommand({ action: "timerReset" }, "รีเซ็ตเวลา");
+    $("phoneNextRun").onclick = () => sendCommand({ action: "nextRun" }, "บั้งไฟถัดไป");
+    $("phoneSaveTime").onclick = () => sendCommand({ action: "saveTime" }, "บันทึกเวลา");
+    $("phoneUnlock").onclick = () => sendCommand({ action: "timerUnlock" }, "ปลดล็อกผล");
+    $("phoneSync").onclick = () => sendCommand({ action: "syncObs" }, "ซิงก์ OBS");
+    $("phoneTestFx").onclick = () => sendCommand({ action: "testStopFx" }, "ทดสอบ FX");
     $("phoneBigStop").onclick = () => {
       bigStop = !bigStop;
       document.body.classList.toggle("big-stop-active", bigStop);
-      $("phoneBigStop").textContent = bigStop ? "EXIT BIG STOP" : "BIG STOP";
+      $("phoneBigStop").textContent = bigStop ? "กลับหน้าปกติ" : "ปุ่มหยุดใหญ่";
     };
     $("phoneRefresh").onclick = fetchState;
-    $("phonePrecision").onchange = () => sendCommand({ action: "setPrecision", precision: Number($("phonePrecision").value) }, "Precision");
-    $("phoneStatusSelect").onchange = () => sendCommand({ action: "setStatus", status: $("phoneStatusSelect").value }, "Status");
+    $("phonePrecision").onchange = () => sendCommand({ action: "setPrecision", precision: Number($("phonePrecision").value) }, "ทศนิยมเวลา");
+    $("phoneStatusSelect").onchange = () => sendCommand({ action: "setStatus", status: $("phoneStatusSelect").value }, "สถานะ");
     $("phoneRunInput").onkeydown = (event) => { if (event.key === "Enter") sendRunInfo(); };
     $("phoneRocketInput").onkeydown = (event) => { if (event.key === "Enter") sendRunInfo(); };
     $("phoneApplyInfo").onclick = sendRunInfo;
     $("phoneSaveLabels").onclick = sendAllLabels;
+    document.querySelectorAll("[data-phone-preset]").forEach((button) => {
+      button.onclick = () => sendCommand({ action: "applyPreset", text: button.dataset.phonePreset || "", index: 0, pulse: true }, button.dataset.phonePreset || "ข้อความประกาศ");
+    });
     renderPhone();
+    requestAnimationFrame(phoneClockLoop);
     connectDirect();
     fetchState();
     const timer = setInterval(fetchState, 2500);
@@ -2198,6 +2533,8 @@
     $("btnStart").onclick = startTimer;
     $("btnStop").onclick = stopTimer;
     $("btnReset").onclick = resetTimer;
+    $("btnNextRunMain").onclick = nextRun;
+    $("btnSaveSheetTimeMain").onclick = () => saveSheetTime("MANUAL_SAVE");
     $("btnArm").onclick = armReady;
     $("btnUnlock").onclick = unlockStop;
     $("btnSyncObsMain").onclick = () => syncObsAll({ connect: true, quiet: false });
@@ -2207,8 +2544,8 @@
     $("statusSelect").onchange = updateFromInputs;
     $("precisionSelect").onchange = () => setPrecision($("precisionSelect").value);
     $("btnSyncLabels").onclick = () => syncObsAll({ connect: true, quiet: false });
-    $("btnCopyLatest").onclick = () => copyText(latestHistoryText(), "Copy ผลล่าสุดแล้ว");
-    $("btnCopyHistory").onclick = () => copyText(history.map((item) => `Run ${item.runNo || "-"} | ${item.rocketName || "-"} | ${item.finalTime} วินาที`).join("\n"), "Copy History แล้ว");
+    $("btnCopyLatest").onclick = () => copyText(latestHistoryText(), "คัดลอกผลล่าสุดแล้ว");
+    $("btnCopyHistory").onclick = () => copyText(history.map((item) => `บั้งไฟ ${item.runNo || "-"} | ${item.rocketName || "-"} | ${item.finalTime} วินาที`).join("\n"), "คัดลอกประวัติแล้ว");
     $("btnExportCsv").onclick = exportCsv;
     $("btnClearHistory").onclick = clearHistory;
     $("btnOpenSettings").onclick = () => { renderSettingsInputs(); $("settingsBackdrop").classList.add("show"); };
@@ -2217,6 +2554,17 @@
     $("btnConnectObs").onclick = () => connectObs().then(() => toast("เชื่อม OBS แล้ว")).catch(() => {});
     $("btnDisconnectObs").onclick = disconnectObs;
     $("btnSaveSettings").onclick = () => saveSettingsFromInputs(true);
+    $("btnDownloadSheetTemplate").onclick = () => {
+      downloadAsset(SHEET_TEMPLATE_FILE, "PepsLive_BangFai_Timer_Template.xlsx");
+      toast("เริ่มโหลดแม่แบบ Excel");
+    };
+    $("btnDownloadAppsScript").onclick = () => {
+      downloadAsset(APPS_SCRIPT_FILE, "PepsLive_BangFai_Timer_AppsScript.gs");
+      toast("เริ่มโหลด Apps Script");
+    };
+    $("btnSetupSheet").onclick = setupSheetBridge;
+    $("btnLoadSheetRuns").onclick = () => loadSheetRuns(false);
+    $("btnSaveSheetTimeSettings").onclick = () => saveSheetTime("SETTINGS_SAVE");
     $("btnCreateAllSources").onclick = createAllSources;
     $("btnSyncObsSettings").onclick = () => syncObsAll({ connect: true, quiet: false });
     $("btnHideAllFx").onclick = hideAllFx;
@@ -2259,6 +2607,9 @@
     startTimer,
     stopTimer,
     resetTimer,
+    nextRun,
+    saveSheetTime,
+    loadSheetRuns,
     unlockStop,
     getState: () => compactState(),
     getRemoteState: () => remoteStateSnapshot(),

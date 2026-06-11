@@ -25,13 +25,16 @@ index.html
 ## ฟีเจอร์หลัก
 
 - จับเวลาแบบ decimal precision ตั้งแต่ 0-4 ตำแหน่ง
-- ปุ่ม Start, Stop, Reset, Unlock
+- ปุ่มเริ่มจับเวลา, หยุดเวลา, รีเซ็ต, ปลดล็อก, บันทึกเวลา และบั้งไฟถัดไป
 - Sync ค่าไป OBS WebSocket
 - สร้าง OBS Text/Media Sources สำหรับงานบั้งไฟ
 - Stop Animation / Record FX / Ready FX
 - Label 1-5 สำหรับส่งข้อความขึ้น OBS
 - Mobile Remote ผ่าน QR Code โดยใช้ PeerJS และ webhook fallback
 - Mobile Remote แก้ Run No, Rocket Name, Status และ Labels ได้ พร้อมข้อความยืนยันกลับที่มือถือหลัง Dock ทำคำสั่งสำเร็จ
+- Mobile Remote แสดงเวลาไหลลื่นขึ้น และมี vibration/sound เมื่อ STOP หรือ RESET สำเร็จ
+- Preset ข้อความประกาศ เช่น `พร้อมยิง`, `รอกรรมการ`, `ยกเลิก`, `ผ่าน`
+- เชื่อม Google Sheet ผ่าน Apps Script เพื่อโหลดรายชื่อบั้งไฟและบันทึกเวลาลงชีต
 - History, Copy ล่าสุด, Export CSV
 
 ## OBS Sources
@@ -68,7 +71,18 @@ PEPS_BF_ReadyFX
 bridge/google_apps_script_save_result.gs
 ```
 
-BangFai ใช้ action กลุ่ม `remoteSend`, `remotePoll`, `remoteStateSet`, `remoteStateGet`, และ `remotePing`
+BangFai ใช้ action กลุ่ม `remoteSend`, `remotePoll`, `remoteStateSet`, `remoteStateGet`, `remotePing`, `sheetListRuns`, และ `sheetSaveResult`
+
+## Google Sheet / Apps Script
+
+ในหน้า `ตั้งค่า` ของ Dock มีปุ่ม:
+
+- `โหลดแม่แบบ Excel` สำหรับไฟล์ `sample_sheet/PepsLive_BangFai_Timer_Template.xlsx`
+- `โหลด Apps Script` สำหรับไฟล์ `bridge/google_apps_script_save_result.gs`
+- `ติดตั้ง/ซ่อม Sheet` เพื่อสร้างหัวตารางที่จำเป็น
+- `โหลดรายชื่อบั้งไฟ` เพื่อใช้กับปุ่ม `บั้งไฟถัดไป`
+
+ชีตหลักคือ `BangFaiRuns` สำหรับรายชื่อบั้งไฟ และ `BangFaiResults` สำหรับประวัติผลเวลาที่บันทึก
 
 ## ตรวจ syntax
 

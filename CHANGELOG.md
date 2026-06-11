@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-06-11 - Mobile Sheet workflow and Thai controls
+
+- Changed Dock and Mobile Remote visible controls to Thai labels for easier field use.
+- Added smoother Mobile Remote timer rendering with local animation between Dock state syncs.
+- Added Mobile Remote `บั้งไฟถัดไป` and `บันทึกเวลา` commands with acknowledgement feedback.
+- Added vibration/sound feedback on mobile after successful STOP, RESET, next run, or save time commands.
+- Added announcement presets: `พร้อมยิง`, `รอกรรมการ`, `ยกเลิก`, and `ผ่าน`.
+- Added Google Sheet workflow: Excel template download, Apps Script download, setup/repair, run list load, and result saving.
+- Expanded Apps Script with `BangFaiRuns`, `BangFaiResults`, `sheetListRuns`, and `sheetSaveResult`.
+
 ## 2026-06-11 - BangFai-only workspace
 
 - Separated this workspace so it contains only `PepsLive_BangFai_Timer_Dock` work.

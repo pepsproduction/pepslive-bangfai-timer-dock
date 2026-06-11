@@ -15,12 +15,12 @@
 1. ใน OBS เปิด `Tools > WebSocket Server Settings`
 2. เปิด `Enable WebSocket server`
 3. ใช้ port ปกติ `4455`
-4. ใน Dock กด `Settings`
+4. ใน Dock กด `ตั้งค่า`
 5. ตั้งค่า `WebSocket URL` เป็น `ws://127.0.0.1:4455`
 6. ใส่ Password ถ้า OBS ตั้งรหัสไว้
-7. กด `Connect`
+7. กด `เชื่อม OBS`
 
-ถ้า OBS ไม่เชื่อมต่อ Dock ยังจับเวลาได้ตามปกติ แต่ปุ่มที่ต้องสั่ง OBS เช่น `Sync OBS`, `Show/Hide Label`, `Test Stop FX`, และการสร้าง Source จะเตือนแทน
+ถ้า OBS ไม่เชื่อมต่อ Dock ยังจับเวลาได้ตามปกติ แต่ปุ่มที่ต้องสั่ง OBS เช่น `ซิงก์ OBS`, `แสดง/ซ่อนข้อความ`, `ทดสอบ STOP FX`, และการสร้าง Source จะเตือนแทน
 
 ## Decimal Precision
 
@@ -66,22 +66,26 @@ PEPS_BF_ReadyFX
 
 1. สร้าง `PEPS_BF_StopFX`
 2. ตั้ง source เป็น Media Source ใน OBS
-3. ใน Dock ไปที่ `Settings > Stop Animation`
-4. เปิด `Stop Animation ON`
-5. ตั้ง `Stop Animation Source` เป็น `PEPS_BF_StopFX`
-6. กด `Test Stop FX`
+3. ใน Dock ไปที่ `ตั้งค่า > เอฟเฟกต์ตอน STOP`
+4. เปิด `เปิดเอฟเฟกต์ตอนหยุดเวลา`
+5. ตั้ง `Source เอฟเฟกต์ STOP` เป็น `PEPS_BF_StopFX`
+6. กด `ทดสอบ STOP FX`
 
 เมื่อกด STOP สำเร็จ Dock จะล็อกเวลา, sync OBS, บันทึก History และพยายาม restart media ก่อน show source
 
 ## Mobile Remote
 
 1. เปิด Dock หลักไว้ใน OBS หรือ browser
-2. กด `Mobile Remote`
+2. กด `รีโมตมือถือ`
 3. Dock จะสร้าง room code และ QR Code
 4. สแกน QR ด้วยมือถือ
 5. มือถือจะเปิด URL แบบ `?remote=1&room=xxxxxx`
 
 Mobile Remote ใช้ PeerJS direct mode ก่อน ถ้าตั้ง Apps Script Webhook URL ไว้ จะใช้ webhook เป็น fallback ได้
+
+เวลาในมือถือจะเดินเองด้วย `requestAnimationFrame` จาก snapshot ล่าสุดของ Dock เพื่อให้ตัวเลขไหลลื่นขึ้น แม้ state จะถูก sync เป็นรอบ ๆ
+
+เมื่อคำสั่ง `STOP`, `RESET`, `บั้งไฟถัดไป` หรือ `บันทึกเวลา` สำเร็จ มือถือจะพยายามสั่นและเล่นเสียงสั้น ๆ ถ้า browser/เครื่องรองรับ
 
 คำสั่งที่รองรับ:
 
@@ -89,6 +93,8 @@ Mobile Remote ใช้ PeerJS direct mode ก่อน ถ้าตั้ง Ap
 timerStart
 timerStop
 timerReset
+nextRun
+saveTime
 timerUnlock
 setPrecision
 setRunNo
@@ -97,6 +103,7 @@ setRunInfo
 setStatus
 setLabelText
 setLabels
+applyPreset
 showLabel
 hideLabel
 pulseLabel
@@ -106,6 +113,28 @@ testStopFx
 ```
 
 เมื่อสั่งงานจากมือถือ Dock จะส่งข้อความยืนยันกลับไปที่มือถือ เช่น `รีเซ็ตเวลาแล้ว`, `บันทึกข้อมูลรอบแล้ว`, หรือ `บันทึกข้อความประกาศทั้งหมดแล้ว`
+
+Preset ข้อความประกาศที่มีให้กดเร็ว:
+
+```text
+พร้อมยิง
+รอกรรมการ
+ยกเลิก
+ผ่าน
+```
+
+## Google Sheet / Apps Script
+
+ในหน้า `ตั้งค่า` มีปุ่มสำหรับงาน Google Sheet:
+
+1. `โหลดแม่แบบ Excel` เพื่อได้ไฟล์ `sample_sheet/PepsLive_BangFai_Timer_Template.xlsx`
+2. อัปโหลดไฟล์ Excel เป็น Google Sheet
+3. กด `โหลด Apps Script` แล้วนำโค้ดไปวางใน `Extensions > Apps Script`
+4. Deploy เป็น Web app โดยตั้งให้คนที่มีลิงก์เรียกใช้ได้
+5. นำ Web app URL มาใส่ในช่อง `ลิงก์ Apps Script / Webhook`
+6. กด `ติดตั้ง/ซ่อม Sheet` แล้วกด `โหลดรายชื่อบั้งไฟ`
+
+ชีต `BangFaiRuns` ใช้เป็นรายชื่อรอบและทีม ส่วน `BangFaiResults` ใช้เก็บผลเวลาทุกครั้งที่กด `บันทึกเวลา` หรือกด `บั้งไฟถัดไป` หลังมีผลเวลาที่ล็อกแล้ว
 
 ## Webhook
 
@@ -124,6 +153,8 @@ remotePoll
 remoteStateSet
 remoteStateGet
 remotePing
+sheetListRuns
+sheetSaveResult
 setup
 ```
 
