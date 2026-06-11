@@ -1,0 +1,2127 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ff7e27">
+  <meta name="description" content="PepsLive Bang Fai Timer Dock for OBS Custom Browser Dock">
+  <title>PepsLive Bang Fai Timer Dock</title>
+  <style>
+    :root {
+      --bg: #07080c;
+      --panel: rgba(18, 22, 30, .78);
+      --panel-strong: rgba(25, 29, 39, .92);
+      --line: rgba(255,255,255,.10);
+      --line-hot: rgba(255,126,39,.48);
+      --text: #f8fafc;
+      --muted: #aab4c2;
+      --soft: #181f2b;
+      --orange: #ff7e27;
+      --gold: #ffd166;
+      --red: #ff3f36;
+      --green: #35d07f;
+      --cyan: #53d8ff;
+      --shadow: 0 18px 56px rgba(0,0,0,.42);
+      --radius: 8px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at 18% 0%, rgba(255,126,39,.22), transparent 30%),
+        radial-gradient(circle at 92% 8%, rgba(255,209,102,.16), transparent 28%),
+        linear-gradient(180deg, #06070b, #10131a 52%, #07080d);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,.7), transparent 75%);
+    }
+    button, input, select, textarea { font: inherit; }
+    button {
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      min-height: 40px;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0,0,0,.22);
+    }
+    button:hover { border-color: rgba(255,126,39,.55); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .primary { background: linear-gradient(180deg, #ff8a2b, #df5d10); border-color: rgba(255,126,39,.72); }
+    .success { background: linear-gradient(180deg, #35d07f, #158755); border-color: rgba(53,208,127,.72); }
+    .danger { background: linear-gradient(180deg, #ff453b, #bd211a); border-color: rgba(255,63,54,.75); }
+    .soft { background: rgba(255,255,255,.07); }
+    .ghost { background: transparent; box-shadow: none; }
+    .tiny { min-height: 31px; padding: 6px 10px; font-size: 12px; }
+    input, select, textarea {
+      width: 100%;
+      color: var(--text);
+      background: rgba(5, 8, 14, .78);
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: var(--radius);
+      padding: 10px 11px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--line-hot); box-shadow: 0 0 0 3px rgba(255,126,39,.12); }
+    label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 750; }
+    code { color: #ffd5b8; }
+    .shell { position: relative; z-index: 1; width: min(1380px, 100%); margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--line);
+      background: rgba(12, 15, 22, .78);
+      backdrop-filter: blur(18px);
+      border-radius: var(--radius);
+      padding: 10px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 8px;
+      z-index: 5;
+    }
+    .brand { min-width: 0; }
+    .brand h1 { margin: 0; font-size: clamp(18px, 2.8vw, 26px); line-height: 1.05; letter-spacing: 0; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 31px;
+      border-radius: 999px;
+      padding: 5px 10px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.045);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+    .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 3px rgba(255,255,255,.06); }
+    .chip.ok { color: #b8ffd8; border-color: rgba(53,208,127,.35); background: rgba(53,208,127,.10); }
+    .chip.ok::before { background: var(--green); box-shadow: 0 0 0 4px rgba(53,208,127,.13); }
+    .chip.warn { color: #ffe9a8; border-color: rgba(255,209,102,.35); background: rgba(255,209,102,.10); }
+    .chip.warn::before { background: var(--gold); box-shadow: 0 0 0 4px rgba(255,209,102,.13); }
+    .chip.bad { color: #ffc7c4; border-color: rgba(255,63,54,.36); background: rgba(255,63,54,.11); }
+    .chip.bad::before { background: var(--red); box-shadow: 0 0 0 4px rgba(255,63,54,.13); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(360px, .72fr); gap: 12px; align-items: start; }
+    .stack { display: grid; gap: 12px; }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      min-width: 0;
+    }
+    .section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .section-title h2, .section-title h3 { margin: 0; font-size: 15px; letter-spacing: 0; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .timer-card { display: grid; gap: 12px; text-align: center; overflow: hidden; }
+    .timer-text {
+      font-size: clamp(74px, 16vw, 190px);
+      line-height: .88;
+      font-weight: 950;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 28px rgba(255,126,39,.38), 0 6px 0 rgba(0,0,0,.3);
+      color: #fff8ef;
+      overflow-wrap: anywhere;
+    }
+    .final-line { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .metric {
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.045);
+      border-radius: var(--radius);
+      padding: 10px;
+      min-width: 0;
+    }
+    .metric span { display: block; color: var(--muted); font-size: 11px; font-weight: 800; }
+    .metric b {
+      display: block;
+      margin-top: 4px;
+      font-size: clamp(17px, 2.4vw, 24px);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .info-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; text-align: left; }
+    .control-grid { display: grid; grid-template-columns: 1fr 1.45fr; gap: 10px; align-items: stretch; }
+    .control-side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .control-side button { min-height: 54px; }
+    .start-button { min-height: 86px; font-size: 22px; }
+    .stop-button {
+      min-height: 148px;
+      font-size: clamp(38px, 6.4vw, 70px);
+      letter-spacing: 0;
+      border-width: 2px;
+      box-shadow: 0 0 0 4px rgba(255,63,54,.13), 0 18px 42px rgba(255,63,54,.27);
+    }
+    .stop-button.locked { filter: saturate(.72); opacity: .82; }
+    .labels { display: grid; gap: 8px; }
+    .label-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) repeat(5, auto); gap: 7px; align-items: center; }
+    .label-row span { color: var(--muted); font-weight: 850; font-size: 12px; }
+    .history-list { display: grid; gap: 7px; max-height: 310px; overflow: auto; padding-right: 2px; }
+    .history-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid rgba(255,255,255,.09);
+      background: rgba(255,255,255,.04);
+      border-radius: var(--radius);
+      padding: 9px;
+    }
+    .history-item strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
+    .history-item span { color: var(--muted); font-size: 11px; }
+    .history-time { color: #fff1bf; font-weight: 950; font-size: 20px; font-variant-numeric: tabular-nums; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .drawer-backdrop, .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      background: rgba(0,0,0,.58);
+      backdrop-filter: blur(8px);
+    }
+    .drawer-backdrop.show, .modal-backdrop.show { display: block; }
+    .drawer {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: min(720px, 100%);
+      height: 100%;
+      overflow: auto;
+      background: rgba(9, 12, 18, .97);
+      border-left: 1px solid rgba(255,255,255,.12);
+      box-shadow: -24px 0 70px rgba(0,0,0,.48);
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+    .drawer-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; position: sticky; top: 0; background: rgba(9,12,18,.94); padding-bottom: 8px; z-index: 3; }
+    .drawer-head h2 { margin: 0; font-size: 22px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .form-grid.one { grid-template-columns: 1fr; }
+    .source-table { display: grid; gap: 7px; }
+    .source-row { display: grid; grid-template-columns: minmax(96px, .62fr) minmax(0, 1fr) 105px auto; gap: 8px; align-items: center; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.035); border-radius: var(--radius); padding: 8px; }
+    .source-row strong, .source-row code { overflow-wrap: anywhere; }
+    .switch-row { display: flex; align-items: center; gap: 10px; color: var(--text); }
+    .switch-row input { width: auto; }
+    .modal {
+      width: min(760px, calc(100% - 24px));
+      max-height: calc(100vh - 24px);
+      overflow: auto;
+      margin: 12px auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+    .remote-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .qr-card { display: grid; gap: 10px; justify-items: center; }
+    .room-code { width: 100%; text-align: center; font: 950 30px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .26em; color: #ffe1a2; background: #090d14; border: 1px solid rgba(255,209,102,.36); border-radius: var(--radius); padding: 10px; }
+    .qr { width: 210px; height: 210px; background: #fff; border-radius: var(--radius); padding: 8px; object-fit: contain; }
+    .copy-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; width: 100%; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 50;
+      max-width: min(720px, calc(100% - 24px));
+      opacity: 0;
+      pointer-events: none;
+      border: 1px solid rgba(255,126,39,.38);
+      border-radius: 999px;
+      background: rgba(12, 15, 20, .96);
+      color: #fff7ed;
+      padding: 11px 15px;
+      box-shadow: var(--shadow);
+      transition: .18s ease;
+      text-align: center;
+      font-weight: 800;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    body.remote-mode {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255,126,39,.22), transparent 32%),
+        linear-gradient(180deg, #070a10, #111827);
+    }
+    body.remote-mode::before { display: none; }
+    .phone-shell { width: min(620px, 100%); margin: 0 auto; padding: 12px; display: grid; gap: 10px; }
+    .phone-head { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+    .phone-head h1 { margin: 0; font-size: 20px; }
+    .phone-head p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .phone-card { border: 1px solid var(--line); background: var(--panel-strong); border-radius: var(--radius); padding: 10px; box-shadow: var(--shadow); }
+    .phone-time { text-align: center; font-size: clamp(72px, 20vw, 138px); line-height: .92; font-weight: 950; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .phone-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .phone-actions.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .phone-actions button { min-height: 56px; }
+    .phone-stop { min-height: 140px !important; font-size: clamp(38px, 14vw, 78px); }
+    .remote-label-row { display: grid; grid-template-columns: 1fr repeat(4, auto); gap: 6px; align-items: center; margin-top: 7px; }
+    .remote-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .big-stop-active .remote-secondary { display: none; }
+    .big-stop-active .phone-stop { min-height: 74vh !important; font-size: clamp(64px, 22vw, 126px); }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .info-grid, .final-line { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .shell { padding: 9px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .top-actions { justify-content: flex-start; }
+      .control-grid, .control-side, .form-grid, .remote-grid { grid-template-columns: 1fr; }
+      .label-row { grid-template-columns: 50px minmax(0, 1fr); }
+      .label-row button { min-height: 35px; padding: 7px 9px; }
+      .source-row { grid-template-columns: 1fr; }
+      .timer-text { font-size: clamp(58px, 22vw, 104px); }
+      .stop-button { min-height: 118px; }
+      .phone-actions.three, .remote-mini-grid { grid-template-columns: 1fr; }
+      .remote-label-row { grid-template-columns: 1fr 1fr; }
+      .remote-label-row input { grid-column: 1 / -1; }
+    }
+  </style>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <div id="appRoot" class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>PepsLive Bang Fai Timer</h1>
+        <p>OBS Custom Browser Dock</p>
+      </div>
+      <div class="top-actions">
+        <span id="obsChip" class="chip bad">OBS Disconnected</span>
+        <span id="remoteChip" class="chip warn">Remote Off</span>
+        <button id="btnOpenRemote" class="soft tiny" type="button">Mobile Remote</button>
+        <button id="btnOpenSettings" class="primary tiny" type="button">Settings</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <div class="stack">
+        <section class="card timer-card">
+          <div id="timerText" class="timer-text">0.000</div>
+          <div class="final-line">
+            <div class="metric"><span>Final Time</span><b id="finalTimeText">-</b></div>
+            <div class="metric"><span>Status</span><b id="statusText">READY</b></div>
+            <div class="metric"><span>Precision</span><b id="precisionText">.000</b></div>
+          </div>
+          <div class="info-grid">
+            <label>Run No / ลำดับบั้งไฟ
+              <input id="runNoInput" autocomplete="off" placeholder="001">
+            </label>
+            <label>Rocket Name / ทีม
+              <input id="rocketNameInput" autocomplete="off" placeholder="บั้งไฟ A">
+            </label>
+            <label>Status
+              <select id="statusSelect">
+                <option>READY</option>
+                <option>ARM</option>
+                <option>LAUNCH</option>
+                <option>RUNNING</option>
+                <option>STOPPED</option>
+                <option>LOCKED</option>
+                <option>RESET</option>
+              </select>
+            </label>
+            <label>Decimal Precision
+              <select id="precisionSelect">
+                <option value="0">0</option>
+                <option value="1">.0</option>
+                <option value="2">.00</option>
+                <option value="3">.000</option>
+                <option value="4">.0000</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title"><h2>Controls</h2><span id="lockChip" class="chip warn">Ready</span></div>
+          <div class="control-grid">
+            <div class="control-side">
+              <button id="btnStart" class="success start-button" type="button">START</button>
+              <button id="btnReset" class="soft" type="button">RESET</button>
+              <button id="btnArm" class="primary" type="button">ARM READY</button>
+              <button id="btnUnlock" class="ghost" type="button">UNLOCK / UNDO STOP</button>
+              <button id="btnSyncObsMain" class="soft" type="button">SYNC OBS</button>
+              <button id="btnTestStopFxMain" class="ghost" type="button">TEST STOP FX</button>
+            </div>
+            <button id="btnStop" class="danger stop-button" type="button">STOP</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-title"><h2>ข้อความประกาศ</h2><button id="btnSyncLabels" class="soft tiny" type="button">Sync Labels</button></div>
+          <div id="labelsPanel" class="labels"></div>
+        </section>
+      </div>
+
+      <aside class="stack">
+        <section class="card">
+          <div class="section-title"><h2>Current Run</h2></div>
+          <div class="metric"><span>Run</span><b id="runMeta">-</b></div>
+          <div class="metric" style="margin-top:8px"><span>Rocket</span><b id="rocketMeta">-</b></div>
+          <div class="metric" style="margin-top:8px"><span>OBS Timer Source</span><b>PEPS_BF_Timer</b></div>
+        </section>
+
+        <section class="card">
+          <div class="section-title"><h2>History</h2><button id="btnCopyLatest" class="soft tiny" type="button">Copy ล่าสุด</button></div>
+          <div class="action-row" style="margin-bottom:8px">
+            <button id="btnCopyHistory" class="soft tiny" type="button">Copy History</button>
+            <button id="btnExportCsv" class="primary tiny" type="button">Export CSV</button>
+            <button id="btnClearHistory" class="ghost tiny" type="button">Clear History</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div id="settingsBackdrop" class="drawer-backdrop">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="drawer-head">
+        <div>
+          <h2>Settings</h2>
+          <div class="muted small">PepsLive Bang Fai Timer Dock</div>
+        </div>
+        <button id="btnCloseSettings" class="ghost tiny" type="button">Close</button>
+      </div>
+
+      <section class="card">
+        <div class="section-title"><h3>OBS WebSocket</h3><span id="obsSettingsChip" class="chip bad">Disconnected</span></div>
+        <div class="form-grid">
+          <label>WebSocket URL
+            <input id="setObsUrl" placeholder="ws://127.0.0.1:4455">
+          </label>
+          <label>Password
+            <input id="setObsPassword" type="password" autocomplete="new-password">
+          </label>
+          <label>Scene Name
+            <input id="setObsScene" placeholder="เว้นว่าง = current scene">
+          </label>
+          <label>Webhook Fallback URL
+            <input id="setWebhookUrl" placeholder="Apps Script Web App URL">
+          </label>
+          <label>Webhook Token
+            <input id="setWebhookToken" placeholder="optional">
+          </label>
+        </div>
+        <div class="action-row" style="margin-top:10px">
+          <button id="btnConnectObs" class="primary" type="button">Connect</button>
+          <button id="btnDisconnectObs" class="ghost" type="button">Disconnect</button>
+          <button id="btnSaveSettings" class="soft" type="button">Save Settings</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title"><h3>OBS Sources</h3></div>
+        <div class="action-row" style="margin-bottom:9px">
+          <button id="btnCreateAllSources" class="primary" type="button">สร้าง Sources ทั้งหมด</button>
+          <button id="btnSyncObsSettings" class="success" type="button">Sync OBS</button>
+          <button id="btnHideAllFx" class="soft" type="button">Hide FX ทั้งหมด</button>
+        </div>
+        <div id="sourceTable" class="source-table"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-title"><h3>Stop Animation</h3></div>
+        <label class="switch-row"><input id="setStopAnimationEnabled" type="checkbox"> Stop Animation ON</label>
+        <div class="form-grid" style="margin-top:9px">
+          <label>Stop Animation Source
+            <input id="setStopAnimationSource" placeholder="PEPS_BF_StopFX">
+          </label>
+          <label>Auto Hide วินาที
+            <input id="setStopAnimationHide" type="number" min="0" step="0.5">
+          </label>
+          <label>Restart Mode
+            <select id="setStopAnimationRestart">
+              <option value="auto">auto</option>
+            </select>
+          </label>
+        </div>
+        <div class="action-row" style="margin-top:10px">
+          <button id="btnSaveAnimation" class="soft" type="button">Save Animation</button>
+          <button id="btnTestStopFx" class="primary" type="button">Test Stop FX</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title"><h3>Mobile Remote</h3><span id="remoteSettingsChip" class="chip warn">Off</span></div>
+        <div class="action-row">
+          <button id="btnOpenRemoteSettings" class="primary" type="button">Open Mobile Remote</button>
+          <button id="btnResetRemoteRoom" class="ghost" type="button">New Room</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div id="remoteBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="section-title">
+        <div>
+          <h3>Mobile Remote</h3>
+          <div class="muted small">Room code, QR และ link สำหรับมือถือ</div>
+        </div>
+        <button id="btnHideRemoteModal" class="ghost tiny" type="button">Hide</button>
+      </div>
+      <div id="remoteModalBody" class="remote-grid"></div>
+      <div class="action-row" style="justify-content:flex-end;margin-top:10px">
+        <button id="btnCopyRemoteLink" class="soft" type="button">Copy Link</button>
+        <button id="btnNewRemoteRoom" class="danger" type="button">New Room</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmBackdrop" class="modal-backdrop">
+    <div class="modal" style="width:min(460px,calc(100% - 24px))">
+      <h3 id="confirmTitle" style="margin-top:0">Confirm</h3>
+      <p id="confirmMessage" class="muted"></p>
+      <div class="action-row" style="justify-content:flex-end">
+        <button id="confirmCancel" class="ghost" type="button">Cancel</button>
+        <button id="confirmOk" class="danger" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+(() => {
+  "use strict";
+
+  const SETTINGS_KEY = "pepslive_bangfai_timer_settings_v1";
+  const STATE_KEY = "pepslive_bangfai_timer_state_v1";
+  const HISTORY_KEY = "pepslive_bangfai_timer_history_v1";
+  const REMOTE_KEY = "pepslive_bangfai_timer_remote_v1";
+  const REMOTE_SENDER_KEY = "pepslive_bangfai_timer_remote_sender_v1";
+  const PROTOCOL = "PEPSLIVE_BANGFAI_TIMER_STATE_V1";
+  const $ = (id) => document.getElementById(id);
+  const clampPrecision = (value) => Math.max(0, Math.min(4, Number(value) || 0));
+  const nowIso = () => new Date().toISOString();
+  const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]));
+
+  const TEXT_SOURCES = [
+    ["Timer", "PEPS_BF_Timer", "0.000"],
+    ["FinalTime", "PEPS_BF_FinalTime", ""],
+    ["Status", "PEPS_BF_Status", "READY"],
+    ["RunNo", "PEPS_BF_RunNo", ""],
+    ["RocketName", "PEPS_BF_RocketName", ""],
+    ["Label1", "PEPS_BF_Label1", ""],
+    ["Label2", "PEPS_BF_Label2", ""],
+    ["Label3", "PEPS_BF_Label3", ""],
+    ["Label4", "PEPS_BF_Label4", ""],
+    ["Label5", "PEPS_BF_Label5", ""],
+    ["CommandBus", "PEPS_BF_CommandBus", "{}"]
+  ];
+  const MEDIA_SOURCES = [
+    ["StopFX", "PEPS_BF_StopFX"],
+    ["RecordFX", "PEPS_BF_RecordFX"],
+    ["ReadyFX", "PEPS_BF_ReadyFX"]
+  ];
+  const SOURCE_DEFS = [
+    ...TEXT_SOURCES.map(([key, inputName, defaultText]) => ({ key, inputName, type: "Text", inputKind: "text_gdiplus_v3", enabled: true, inputSettings: () => ({ text: defaultText }) })),
+    ...MEDIA_SOURCES.map(([key, inputName]) => ({ key, inputName, type: "Media", inputKind: "ffmpeg_source", enabled: false, inputSettings: () => ({ local_file: "", is_local_file: true }) }))
+  ];
+
+  const defaultSettings = {
+    obsUrl: "ws://127.0.0.1:4455",
+    obsPassword: "",
+    obsScene: "",
+    webhookUrl: "",
+    webhookToken: "",
+    precision: 3,
+    enableStopAnimation: true,
+    stopAnimationSource: "PEPS_BF_StopFX",
+    stopAnimationAutoHideSec: 5,
+    stopAnimationRestartMode: "auto"
+  };
+  const defaultState = {
+    elapsedMs: 0,
+    startPerfMs: 0,
+    baseElapsedMs: 0,
+    timerRunning: false,
+    resultLocked: false,
+    finalTimeText: "",
+    precision: 3,
+    runNo: "",
+    rocketName: "",
+    status: "READY",
+    labels: ["", "", "", "", ""],
+    lastRemoteCommandId: "",
+    lastCommandBusText: ""
+  };
+
+  let settings = merge(defaultSettings, loadJson(SETTINGS_KEY, {}));
+  let state = merge(defaultState, loadJson(STATE_KEY, {}));
+  let history = loadHistory();
+  let lastDisplayText = "";
+  let lastObsTimerText = "";
+  let lastObsTimerAt = 0;
+  let saveTimer = null;
+  let obs = { ws: null, connected: false, identified: false, req: 0, pending: new Map() };
+  let mobileRemote = { room: "", link: "", active: false, peer: null, peerId: "", peerReady: false, peerError: "", peerConns: [], timer: null, stateTimer: null, stateMode: "state", lastSeq: 0, deviceCount: 0, devices: [], lastStateSent: 0 };
+
+  state.timerRunning = false;
+  state.startPerfMs = 0;
+  state.baseElapsedMs = Number(state.elapsedMs || 0);
+  state.precision = clampPrecision(state.precision ?? settings.precision ?? 3);
+  settings.precision = state.precision;
+  if (!Array.isArray(state.labels)) state.labels = ["", "", "", "", ""];
+  state.labels = state.labels.slice(0, 5);
+  while (state.labels.length < 5) state.labels.push("");
+
+  function merge(base, over) {
+    const out = Array.isArray(base) ? [...base] : { ...base };
+    Object.entries(over || {}).forEach(([key, value]) => {
+      const baseValue = base && base[key];
+      out[key] = value && typeof value === "object" && !Array.isArray(value) && baseValue && typeof baseValue === "object" && !Array.isArray(baseValue)
+        ? merge(baseValue, value)
+        : value;
+    });
+    return out;
+  }
+
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function loadHistory() {
+    const saved = loadJson(HISTORY_KEY, []);
+    return Array.isArray(saved) ? saved : [];
+  }
+
+  function saveAll() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        const storedState = { ...state, timerRunning: false, startPerfMs: 0, baseElapsedMs: Number(state.elapsedMs || 0) };
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        localStorage.setItem(STATE_KEY, JSON.stringify(storedState));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      } catch (_) {}
+    }, 40);
+  }
+
+  function saveNow() {
+    try {
+      const storedState = { ...state, timerRunning: false, startPerfMs: 0, baseElapsedMs: Number(state.elapsedMs || 0) };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      localStorage.setItem(STATE_KEY, JSON.stringify(storedState));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    } catch (_) {}
+  }
+
+  function toast(message) {
+    const el = $("toast");
+    if (!el) return;
+    el.textContent = String(message || "");
+    el.className = "toast show";
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { el.className = "toast"; }, 2600);
+  }
+
+  function confirmBox(title, message, okText = "OK") {
+    return new Promise((resolve) => {
+      $("confirmTitle").textContent = title;
+      $("confirmMessage").textContent = message;
+      $("confirmOk").textContent = okText;
+      $("confirmBackdrop").classList.add("show");
+      const finish = (value) => {
+        $("confirmBackdrop").classList.remove("show");
+        $("confirmOk").onclick = null;
+        $("confirmCancel").onclick = null;
+        resolve(value);
+      };
+      $("confirmOk").onclick = () => finish(true);
+      $("confirmCancel").onclick = () => finish(false);
+    });
+  }
+
+  function formatTime(ms = currentElapsedMs(), precision = state.precision) {
+    const seconds = Math.max(0, Number(ms || 0) / 1000);
+    return seconds.toFixed(clampPrecision(precision));
+  }
+
+  function precisionLabel(precision = state.precision) {
+    const p = clampPrecision(precision);
+    return p === 0 ? "0" : "." + "0".repeat(p);
+  }
+
+  function currentElapsedMs() {
+    if (!state.timerRunning) return Math.max(0, Number(state.elapsedMs || 0));
+    return Math.max(0, Number(state.baseElapsedMs || 0) + (performance.now() - Number(state.startPerfMs || 0)));
+  }
+
+  function compactState() {
+    return {
+      protocol: PROTOCOL,
+      source: "pepslive-bangfai-timer-dock",
+      elapsedMs: Math.round(currentElapsedMs()),
+      timeText: formatTime(),
+      finalTimeText: state.finalTimeText || "",
+      precision: state.precision,
+      timerRunning: !!state.timerRunning,
+      resultLocked: !!state.resultLocked,
+      runNo: state.runNo || "",
+      rocketName: state.rocketName || "",
+      status: state.status || "READY",
+      labels: state.labels.slice(0, 5),
+      updatedAt: nowIso()
+    };
+  }
+
+  function renderAll() {
+    renderTime(true);
+    renderMeta();
+    renderButtons();
+    renderLabels();
+    renderHistory();
+    renderSettingsInputs();
+    renderSourceTable();
+    renderRemoteChips();
+  }
+
+  function renderTime(force = false) {
+    const text = formatTime();
+    if (force || text !== lastDisplayText) {
+      lastDisplayText = text;
+      const timerEl = $("timerText");
+      if (timerEl) timerEl.textContent = text;
+      const precisionEl = $("precisionText");
+      if (precisionEl) precisionEl.textContent = precisionLabel();
+      if (obs.connected && state.timerRunning) syncObsTimerThrottled(text);
+    }
+  }
+
+  function renderMeta() {
+    if ($("finalTimeText")) $("finalTimeText").textContent = state.finalTimeText || "-";
+    if ($("statusText")) $("statusText").textContent = state.status || "READY";
+    if ($("runMeta")) $("runMeta").textContent = state.runNo || "-";
+    if ($("rocketMeta")) $("rocketMeta").textContent = state.rocketName || "-";
+    if ($("runNoInput")) $("runNoInput").value = state.runNo || "";
+    if ($("rocketNameInput")) $("rocketNameInput").value = state.rocketName || "";
+    if ($("statusSelect")) $("statusSelect").value = state.status || "READY";
+    if ($("precisionSelect")) $("precisionSelect").value = String(state.precision);
+    const lockChip = $("lockChip");
+    if (lockChip) {
+      lockChip.textContent = state.resultLocked ? "Locked" : (state.timerRunning ? "Running" : "Ready");
+      lockChip.className = "chip " + (state.resultLocked ? "bad" : (state.timerRunning ? "ok" : "warn"));
+    }
+  }
+
+  function renderButtons() {
+    const start = $("btnStart");
+    const stop = $("btnStop");
+    const arm = $("btnArm");
+    if (start) {
+      start.textContent = state.timerRunning ? "RUNNING..." : "START";
+      start.disabled = !!state.timerRunning;
+    }
+    if (stop) {
+      stop.classList.toggle("locked", !!state.resultLocked);
+      stop.textContent = state.resultLocked ? "LOCKED" : "STOP";
+    }
+    if (arm) arm.textContent = state.status === "ARM" ? "SET READY" : "ARM READY";
+  }
+
+  function renderLabels() {
+    const panel = $("labelsPanel");
+    if (!panel) return;
+    panel.innerHTML = state.labels.map((text, index) => {
+      const n = index + 1;
+      return `<div class="label-row">
+        <span>Label ${n}</span>
+        <input data-label-input="${index}" value="${esc(text)}" placeholder="ข้อความประกาศ ${n}">
+        <button class="soft tiny" data-label-action="send" data-label-index="${index}" type="button">Send</button>
+        <button class="soft tiny" data-label-action="show" data-label-index="${index}" type="button">Show</button>
+        <button class="ghost tiny" data-label-action="hide" data-label-index="${index}" type="button">Hide</button>
+        <button class="primary tiny" data-label-action="pulse" data-label-index="${index}" type="button">Pulse 5s</button>
+        <button class="ghost tiny" data-label-action="clear" data-label-index="${index}" type="button">Clear</button>
+      </div>`;
+    }).join("");
+    document.querySelectorAll("[data-label-input]").forEach((input) => {
+      input.oninput = () => {
+        const index = Number(input.dataset.labelInput);
+        state.labels[index] = input.value;
+        saveAll();
+        pushMobileRemoteState(false);
+      };
+    });
+    document.querySelectorAll("[data-label-action]").forEach((button) => {
+      button.onclick = () => handleLabelAction(button.dataset.labelAction, Number(button.dataset.labelIndex));
+    });
+  }
+
+  function renderHistory() {
+    const list = $("historyList");
+    if (!list) return;
+    const items = history.slice(0, 12);
+    list.innerHTML = items.length ? items.map((item) => {
+      const run = item.runNo || "-";
+      const rocket = item.rocketName || "-";
+      const stoppedAt = formatLocalDate(item.stoppedAt);
+      return `<div class="history-item"><div><strong>Run ${esc(run)} | ${esc(rocket)}</strong><span>${esc(stoppedAt)} | ${Number(item.elapsedMs || 0).toFixed(0)} ms</span></div><div class="history-time">${esc(item.finalTime || "")}</div></div>`;
+    }).join("") : `<div class="muted small">ยังไม่มีประวัติ</div>`;
+  }
+
+  function formatLocalDate(value) {
+    const date = new Date(value || Date.now());
+    if (Number.isNaN(date.getTime())) return String(value || "");
+    return date.toLocaleString("th-TH", { hour12: false });
+  }
+
+  function renderSettingsInputs() {
+    if (!$("setObsUrl")) return;
+    $("setObsUrl").value = settings.obsUrl || defaultSettings.obsUrl;
+    $("setObsPassword").value = settings.obsPassword || "";
+    $("setObsScene").value = settings.obsScene || "";
+    $("setWebhookUrl").value = settings.webhookUrl || "";
+    $("setWebhookToken").value = settings.webhookToken || "";
+    $("setStopAnimationEnabled").checked = !!settings.enableStopAnimation;
+    $("setStopAnimationSource").value = settings.stopAnimationSource || "PEPS_BF_StopFX";
+    $("setStopAnimationHide").value = Number(settings.stopAnimationAutoHideSec || 0);
+    $("setStopAnimationRestart").value = settings.stopAnimationRestartMode || "auto";
+    updateObsChips();
+  }
+
+  function renderSourceTable() {
+    const table = $("sourceTable");
+    if (!table) return;
+    table.innerHTML = SOURCE_DEFS.map((def) => `<div class="source-row">
+      <strong>${esc(def.key)}</strong>
+      <code>${esc(def.inputName)}</code>
+      <span class="muted small">${esc(def.type)}</span>
+      <button class="primary tiny" data-create-source="${esc(def.inputName)}" type="button">+</button>
+    </div>`).join("");
+    document.querySelectorAll("[data-create-source]").forEach((button) => {
+      button.onclick = () => {
+        const def = SOURCE_DEFS.find((item) => item.inputName === button.dataset.createSource);
+        if (def) createSingleSource(def);
+      };
+    });
+  }
+
+  function renderRemoteChips() {
+    const directCount = directRemoteCount();
+    const total = Math.max(Number(mobileRemote.deviceCount || 0), directCount);
+    const text = mobileRemote.active ? `Remote ${total}` : "Remote Off";
+    const cls = mobileRemote.active ? (total ? "ok" : "warn") : "warn";
+    ["remoteChip", "remoteSettingsChip"].forEach((id) => {
+      const chip = $(id);
+      if (chip) {
+        chip.textContent = text;
+        chip.className = "chip " + cls;
+      }
+    });
+  }
+
+  function setPrecision(value) {
+    state.precision = clampPrecision(value);
+    settings.precision = state.precision;
+    lastDisplayText = "";
+    renderTime(true);
+    renderMeta();
+    saveAll();
+    syncObsAll({ connect: false, quiet: true });
+    pushMobileRemoteState(true);
+  }
+
+  function startTimer() {
+    if (state.resultLocked) {
+      toast("ปลดล็อกผลก่อนเริ่มจับเวลาใหม่");
+      return;
+    }
+    if (state.timerRunning) return;
+    state.baseElapsedMs = Math.max(0, Number(state.elapsedMs || 0));
+    state.startPerfMs = performance.now();
+    state.timerRunning = true;
+    state.status = "RUNNING";
+    state.finalTimeText = "";
+    renderAll();
+    saveAll();
+    syncObsAll({ connect: false, quiet: true });
+    pushMobileRemoteState(true);
+  }
+
+  async function stopTimer() {
+    if (state.resultLocked) {
+      toast("ผลถูกล็อกแล้ว");
+      return;
+    }
+    const elapsed = currentElapsedMs();
+    state.elapsedMs = elapsed;
+    state.baseElapsedMs = elapsed;
+    state.startPerfMs = 0;
+    state.timerRunning = false;
+    state.finalTimeText = formatTime(elapsed);
+    state.resultLocked = true;
+    state.status = "LOCKED";
+    addHistory();
+    renderAll();
+    saveNow();
+    await syncObsAll({ connect: false, quiet: true });
+    pushMobileRemoteState(true);
+    if (settings.enableStopAnimation) playStopAnimation().catch((err) => toast("เล่น Stop Animation ไม่สำเร็จ: " + err.message));
+  }
+
+  function unlockStop() {
+    if (!state.resultLocked) {
+      toast("ยังไม่มีผลที่ล็อกอยู่");
+      return;
+    }
+    state.resultLocked = false;
+    state.status = "STOPPED";
+    renderAll();
+    saveAll();
+    syncObsAll({ connect: false, quiet: true });
+    pushMobileRemoteState(true);
+  }
+
+  async function resetTimer() {
+    if (state.resultLocked) {
+      const ok = await confirmBox("Reset Timer", "มีผลที่ล็อกอยู่แล้ว ต้องการล้างเวลาและปลดล็อกหรือไม่?", "Reset");
+      if (!ok) return;
+    }
+    state.elapsedMs = 0;
+    state.baseElapsedMs = 0;
+    state.startPerfMs = 0;
+    state.timerRunning = false;
+    state.resultLocked = false;
+    state.finalTimeText = "";
+    state.status = "RESET";
+    lastDisplayText = "";
+    renderAll();
+    saveAll();
+    syncObsAll({ connect: false, quiet: true });
+    pushMobileRemoteState(true);
+  }
+
+  function armReady() {
+    if (state.timerRunning) {
+      toast("กำลังจับเวลาอยู่");
+      return;
+    }
+    state.status = state.status === "ARM" ? "READY" : "ARM";
+    renderAll();
+    saveAll();
+    syncObsAll({ connect: false, quiet: true });
+    pushMobileRemoteState(true);
+  }
+
+  function addHistory() {
+    const entry = {
+      runNo: state.runNo || "",
+      rocketName: state.rocketName || "",
+      finalTime: state.finalTimeText || formatTime(state.elapsedMs),
+      precision: state.precision,
+      stoppedAt: nowIso(),
+      elapsedMs: Math.round(Number(state.elapsedMs || 0))
+    };
+    history.unshift(entry);
+    history = history.slice(0, 300);
+  }
+
+  function latestHistoryText() {
+    const item = history[0];
+    if (!item) return "";
+    return `Run ${item.runNo || "-"} | ${item.rocketName || "-"} | ${item.finalTime} วินาที`;
+  }
+
+  async function copyText(text, okMessage) {
+    if (!text) return toast("ไม่มีข้อมูลให้ Copy");
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(okMessage || "Copy แล้ว");
+    } catch (_) {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+      toast(okMessage || "Copy แล้ว");
+    }
+  }
+
+  function historyCsv() {
+    const rows = [["runNo", "rocketName", "finalTime", "precision", "elapsedMs", "stoppedAt"]];
+    history.slice().reverse().forEach((item) => rows.push([item.runNo || "", item.rocketName || "", item.finalTime || "", item.precision ?? "", item.elapsedMs ?? "", item.stoppedAt || ""]));
+    return rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+  }
+
+  function exportCsv() {
+    const blob = new Blob([historyCsv()], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "pepslive_bangfai_timer_history.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  async function clearHistory() {
+    const ok = await confirmBox("Clear History", "ล้างประวัติผลจับเวลาทั้งหมดหรือไม่?", "Clear");
+    if (!ok) return;
+    history = [];
+    renderHistory();
+    saveAll();
+  }
+
+  function updateFromInputs() {
+    state.runNo = $("runNoInput").value.trim();
+    state.rocketName = $("rocketNameInput").value.trim();
+    state.status = $("statusSelect").value || state.status || "READY";
+    renderMeta();
+    saveAll();
+    syncObsAll({ connect: false, quiet: true });
+    pushMobileRemoteState(false);
+  }
+
+  async function handleLabelAction(action, index) {
+    if (index < 0 || index > 4) return;
+    const input = document.querySelector(`[data-label-input="${index}"]`);
+    const sourceName = `PEPS_BF_Label${index + 1}`;
+    if (input) state.labels[index] = input.value;
+    saveAll();
+    if (action === "send") {
+      if (obs.connected) {
+        try { await setText(sourceName, state.labels[index] || ""); toast(`ส่ง Label ${index + 1} แล้ว`); }
+        catch (err) { toast("ส่ง Label ไม่สำเร็จ: " + err.message); }
+      } else {
+        toast("บันทึก Label แล้ว แต่ OBS ยังไม่เชื่อมต่อ");
+      }
+    } else if (action === "show") {
+      await showLabel(index);
+    } else if (action === "hide") {
+      await hideLabel(index);
+    } else if (action === "pulse") {
+      await pulseLabel(index);
+    } else if (action === "clear") {
+      state.labels[index] = "";
+      if (input) input.value = "";
+      renderLabels();
+      if (obs.connected) {
+        try { await setText(sourceName, ""); } catch (_) {}
+      }
+      toast(`ล้าง Label ${index + 1} แล้ว`);
+    }
+    syncObsAll({ connect: false, quiet: true });
+    pushMobileRemoteState(true);
+  }
+
+  async function showLabel(index) {
+    if (!(await ensureObs())) return toast("OBS ยังไม่เชื่อมต่อ");
+    try {
+      await setText(`PEPS_BF_Label${index + 1}`, state.labels[index] || "");
+      await setSceneItemEnabled(`PEPS_BF_Label${index + 1}`, true);
+      toast(`Show Label ${index + 1}`);
+    } catch (err) {
+      toast("Show Label ไม่สำเร็จ: " + err.message);
+    }
+  }
+
+  async function hideLabel(index) {
+    if (!(await ensureObs())) return toast("OBS ยังไม่เชื่อมต่อ");
+    try {
+      await setSceneItemEnabled(`PEPS_BF_Label${index + 1}`, false);
+      toast(`Hide Label ${index + 1}`);
+    } catch (err) {
+      toast("Hide Label ไม่สำเร็จ: " + err.message);
+    }
+  }
+
+  async function pulseLabel(index) {
+    if (!(await ensureObs())) return toast("OBS ยังไม่เชื่อมต่อ");
+    try {
+      await setText(`PEPS_BF_Label${index + 1}`, state.labels[index] || "");
+      await setSceneItemEnabled(`PEPS_BF_Label${index + 1}`, true);
+      setTimeout(() => setSceneItemEnabled(`PEPS_BF_Label${index + 1}`, false).catch(() => {}), 5000);
+      toast(`Pulse Label ${index + 1}`);
+    } catch (err) {
+      toast("Pulse Label ไม่สำเร็จ: " + err.message);
+    }
+  }
+
+  function saveSettingsFromInputs(showToast = true) {
+    if (!$("setObsUrl")) return;
+    settings.obsUrl = $("setObsUrl").value.trim() || defaultSettings.obsUrl;
+    settings.obsPassword = $("setObsPassword").value;
+    settings.obsScene = $("setObsScene").value.trim();
+    settings.webhookUrl = $("setWebhookUrl").value.trim();
+    settings.webhookToken = $("setWebhookToken").value.trim();
+    settings.enableStopAnimation = !!$("setStopAnimationEnabled").checked;
+    settings.stopAnimationSource = $("setStopAnimationSource").value.trim() || "PEPS_BF_StopFX";
+    settings.stopAnimationAutoHideSec = Math.max(0, Number($("setStopAnimationHide").value || 0));
+    settings.stopAnimationRestartMode = $("setStopAnimationRestart").value || "auto";
+    settings.precision = state.precision;
+    saveAll();
+    if (showToast) toast("บันทึก Settings แล้ว");
+  }
+
+  function normalizedObsUrl() {
+    const value = String(settings.obsUrl || defaultSettings.obsUrl).trim();
+    if (/^wss?:\/\//i.test(value)) return value;
+    return "ws://" + value.replace(/^\/+/, "");
+  }
+
+  async function sha256base64(text) {
+    if (!crypto || !crypto.subtle) throw new Error("crypto_subtle_unavailable");
+    const data = new TextEncoder().encode(text);
+    const hash = await crypto.subtle.digest("SHA-256", data);
+    return btoa(String.fromCharCode(...new Uint8Array(hash)));
+  }
+
+  async function obsAuth(password, salt, challenge) {
+    const secret = await sha256base64(password + salt);
+    return sha256base64(secret + challenge);
+  }
+
+  function obsSend(op, d) {
+    if (!obs.ws || obs.ws.readyState !== 1) throw new Error("OBS not connected");
+    obs.ws.send(JSON.stringify({ op, d }));
+  }
+
+  function obsRequest(requestType, requestData = {}) {
+    return new Promise((resolve, reject) => {
+      const requestId = "bf_" + (++obs.req) + "_" + Date.now();
+      const timer = setTimeout(() => {
+        obs.pending.delete(requestId);
+        reject(new Error("OBS timeout: " + requestType));
+      }, 6500);
+      obs.pending.set(requestId, { resolve, reject, timer });
+      try {
+        obsSend(6, { requestType, requestId, requestData });
+      } catch (err) {
+        clearTimeout(timer);
+        obs.pending.delete(requestId);
+        reject(err);
+      }
+    });
+  }
+
+  async function connectObs() {
+    saveSettingsFromInputs(false);
+    if (obs.ws) {
+      try { obs.ws.close(); } catch (_) {}
+    }
+    obs.connected = false;
+    obs.identified = false;
+    updateObsChips("Connecting");
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let ws;
+      try {
+        ws = new WebSocket(normalizedObsUrl());
+      } catch (err) {
+        updateObsChips();
+        reject(err);
+        return;
+      }
+      obs.ws = ws;
+      const fail = (err) => {
+        if (settled) return;
+        settled = true;
+        updateObsChips();
+        reject(err instanceof Error ? err : new Error(String(err || "OBS connection error")));
+      };
+      ws.onerror = () => fail(new Error("OBS connection error"));
+      ws.onclose = () => {
+        obs.connected = false;
+        obs.identified = false;
+        obs.pending.forEach((p) => { clearTimeout(p.timer); p.reject(new Error("OBS disconnected")); });
+        obs.pending.clear();
+        updateObsChips();
+      };
+      ws.onmessage = async (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg.op === 0) {
+            const identify = { rpcVersion: 1 };
+            const auth = msg.d && msg.d.authentication;
+            if (auth && auth.challenge) identify.authentication = await obsAuth(settings.obsPassword || "", auth.salt, auth.challenge);
+            obsSend(1, identify);
+          } else if (msg.op === 2) {
+            obs.connected = true;
+            obs.identified = true;
+            settled = true;
+            updateObsChips();
+            pollCommandBus().catch(() => {});
+            syncObsAll({ connect: false, quiet: true }).catch(() => {});
+            resolve(true);
+          } else if (msg.op === 7) {
+            const pending = obs.pending.get(msg.d && msg.d.requestId);
+            if (!pending) return;
+            clearTimeout(pending.timer);
+            obs.pending.delete(msg.d.requestId);
+            const ok = msg.d.requestStatus && msg.d.requestStatus.result;
+            if (ok) pending.resolve(msg.d.responseData || {});
+            else pending.reject(new Error((msg.d.requestStatus && msg.d.requestStatus.comment) || "OBS request failed"));
+          }
+        } catch (err) {
+          fail(err);
+        }
+      };
+      setTimeout(() => {
+        if (!obs.identified) fail(new Error("OBS identify timeout"));
+      }, 8000);
+    }).catch((err) => {
+      toast("เชื่อม OBS ไม่สำเร็จ: " + err.message);
+      throw err;
+    });
+  }
+
+  function disconnectObs() {
+    try { if (obs.ws) obs.ws.close(); } catch (_) {}
+    obs.ws = null;
+    obs.connected = false;
+    obs.identified = false;
+    updateObsChips();
+    toast("ตัดการเชื่อมต่อ OBS แล้ว");
+  }
+
+  async function ensureObs() {
+    if (obs.connected && obs.ws && obs.ws.readyState === 1) return true;
+    try {
+      await connectObs();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function currentScene() {
+    if (settings.obsScene) return settings.obsScene;
+    const res = await obsRequest("GetCurrentProgramScene");
+    return res.currentProgramSceneName || res.sceneName || "";
+  }
+
+  async function setText(inputName, text) {
+    if (!inputName) return;
+    await obsRequest("SetInputSettings", { inputName, inputSettings: { text: String(text ?? "") }, overlay: true });
+  }
+
+  async function inputExists(inputName) {
+    if (!inputName) return false;
+    try {
+      await obsRequest("GetInputSettings", { inputName });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function createInputIfMissing(sceneName, inputName, inputKind, inputSettings = {}, enabled = true) {
+    if (await inputExists(inputName)) return { created: false, inputName };
+    await obsRequest("CreateInput", { sceneName, inputName, inputKind, inputSettings, sceneItemEnabled: !!enabled });
+    return { created: true, inputName };
+  }
+
+  async function getSceneItemId(sceneName, sourceName) {
+    const res = await obsRequest("GetSceneItemId", { sceneName, sourceName });
+    return res.sceneItemId;
+  }
+
+  async function setSceneItemEnabled(sourceName, enabled) {
+    const sceneName = await currentScene();
+    const sceneItemId = await getSceneItemId(sceneName, sourceName);
+    await obsRequest("SetSceneItemEnabled", { sceneName, sceneItemId, sceneItemEnabled: !!enabled });
+  }
+
+  async function createSingleSource(def) {
+    if (!(await ensureObs())) return toast("OBS ยังไม่เชื่อมต่อ");
+    try {
+      const sceneName = await currentScene();
+      const result = await createInputIfMissing(sceneName, def.inputName, def.inputKind, def.inputSettings(), def.enabled);
+      toast(result.created ? "สร้าง Source แล้ว: " + def.inputName : "source มีอยู่แล้ว: " + def.inputName);
+    } catch (err) {
+      toast("สร้าง Source ไม่สำเร็จ: " + err.message);
+    }
+  }
+
+  async function createAllSources() {
+    if (!(await ensureObs())) return toast("OBS ยังไม่เชื่อมต่อ");
+    const sceneName = await currentScene();
+    let created = 0;
+    let existed = 0;
+    for (const def of SOURCE_DEFS) {
+      try {
+        const result = await createInputIfMissing(sceneName, def.inputName, def.inputKind, def.inputSettings(), def.enabled);
+        if (result.created) created += 1;
+        else existed += 1;
+      } catch (err) {
+        toast("ข้าม Source " + def.inputName + ": " + err.message);
+      }
+    }
+    toast(`สร้าง Sources ทั้งหมดแล้ว | ใหม่ ${created} | มีอยู่แล้ว ${existed}`);
+  }
+
+  async function syncObsTimerThrottled(text) {
+    const now = Date.now();
+    if (text === lastObsTimerText) return;
+    if (now - lastObsTimerAt < 80) return;
+    lastObsTimerAt = now;
+    lastObsTimerText = text;
+    try {
+      await setText("PEPS_BF_Timer", text);
+    } catch (_) {}
+  }
+
+  async function syncObsAll(options = {}) {
+    const connect = options.connect !== false;
+    const quiet = !!options.quiet;
+    if (connect) {
+      if (!(await ensureObs())) {
+        if (!quiet) toast("OBS ยังไม่เชื่อมต่อ");
+        return false;
+      }
+    } else if (!obs.connected) {
+      return false;
+    }
+    try {
+      const timeText = formatTime();
+      const payload = compactState();
+      const tasks = [
+        setText("PEPS_BF_Timer", timeText),
+        setText("PEPS_BF_FinalTime", state.finalTimeText || ""),
+        setText("PEPS_BF_Status", state.status || "READY"),
+        setText("PEPS_BF_RunNo", state.runNo || ""),
+        setText("PEPS_BF_RocketName", state.rocketName || ""),
+        setText("PEPS_BF_CommandBus", JSON.stringify(payload))
+      ];
+      state.labels.forEach((text, index) => tasks.push(setText(`PEPS_BF_Label${index + 1}`, text || "")));
+      await Promise.all(tasks);
+      lastObsTimerText = timeText;
+      lastObsTimerAt = Date.now();
+      if (!quiet) toast("Sync OBS แล้ว");
+      return true;
+    } catch (err) {
+      if (!quiet) toast("Sync OBS ไม่สำเร็จ: " + err.message);
+      return false;
+    }
+  }
+
+  async function pollCommandBus() {
+    if (!obs.connected) return;
+    try {
+      const res = await obsRequest("GetInputSettings", { inputName: "PEPS_BF_CommandBus" });
+      const text = String((res.inputSettings && res.inputSettings.text) || "");
+      if (!text || text === state.lastCommandBusText) return;
+      state.lastCommandBusText = text;
+      let command = null;
+      try { command = JSON.parse(text); } catch (_) { return; }
+      await processRemoteCommand(command);
+    } catch (_) {}
+  }
+
+  async function triggerMediaRestart(inputName) {
+    try {
+      await obsRequest("TriggerMediaInputAction", { inputName, mediaAction: "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART" });
+      return true;
+    } catch (_) {
+      try {
+        await obsRequest("SetInputSettings", { inputName, inputSettings: { restart_on_activate: true }, overlay: true });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+  }
+
+  async function playStopAnimation(forceConnect = false) {
+    const source = (settings.stopAnimationSource || "PEPS_BF_StopFX").trim();
+    if (!source) return;
+    if (forceConnect) {
+      if (!(await ensureObs())) return toast("OBS ยังไม่เชื่อมต่อ");
+    } else if (!obs.connected) {
+      toast("OBS ยังไม่เชื่อมต่อ จึงเล่น Stop FX ไม่ได้");
+      return;
+    }
+    try {
+      await setSceneItemEnabled(source, false).catch(() => {});
+      await triggerMediaRestart(source);
+      await setSceneItemEnabled(source, true);
+      const hideSec = Number(settings.stopAnimationAutoHideSec || 0);
+      if (hideSec > 0) setTimeout(() => setSceneItemEnabled(source, false).catch(() => {}), hideSec * 1000);
+      toast("เล่น Stop FX แล้ว");
+    } catch (err) {
+      toast("เล่น Stop Animation ไม่สำเร็จ: " + err.message);
+    }
+  }
+
+  async function hideAllFx() {
+    if (!(await ensureObs())) return toast("OBS ยังไม่เชื่อมต่อ");
+    const sources = [...new Set([...MEDIA_SOURCES.map((item) => item[1]), settings.stopAnimationSource].filter(Boolean))];
+    for (const source of sources) {
+      try { await setSceneItemEnabled(source, false); } catch (_) {}
+    }
+    toast("Hide FX ทั้งหมดแล้ว");
+  }
+
+  function updateObsChips(statusText) {
+    const connected = obs.connected && obs.ws && obs.ws.readyState === 1;
+    const text = statusText || (connected ? "Connected" : "Disconnected");
+    ["obsChip", "obsSettingsChip"].forEach((id) => {
+      const chip = $(id);
+      if (!chip) return;
+      chip.textContent = id === "obsChip" ? `OBS ${text}` : text;
+      chip.className = "chip " + (connected ? "ok" : (statusText ? "warn" : "bad"));
+    });
+  }
+
+  function remoteRoomId() {
+    return String(Math.floor(100000 + Math.random() * 900000));
+  }
+
+  function remoteBaseUrl() {
+    return location.href.split("#")[0].split("?")[0];
+  }
+
+  function remotePeerId(room) {
+    return "pepslive_bangfai_timer_dock_" + String(room || "").replace(/[^a-zA-Z0-9_-]/g, "");
+  }
+
+  function buildRemoteLink(room) {
+    const url = new URL(remoteBaseUrl(), location.href);
+    url.searchParams.set("remote", "1");
+    url.searchParams.set("room", room);
+    url.searchParams.set("peer", remotePeerId(room));
+    if (settings.webhookUrl) url.searchParams.set("webhook", settings.webhookUrl);
+    if (settings.webhookToken) url.searchParams.set("token", settings.webhookToken);
+    return url.toString();
+  }
+
+  function remoteStateSnapshot() {
+    return {
+      ...compactState(),
+      room: mobileRemote.room || "",
+      connectedDevices: Math.max(Number(mobileRemote.deviceCount || 0), directRemoteCount()),
+      historyLatest: history[0] || null
+    };
+  }
+
+  function directRemoteCount() {
+    return (mobileRemote.peerConns || []).filter((conn) => conn && conn.open).length;
+  }
+
+  function pruneDirectRemoteConns() {
+    mobileRemote.peerConns = (mobileRemote.peerConns || []).filter((conn) => conn && conn.open);
+  }
+
+  function sendDirectRemoteState(snapshot = remoteStateSnapshot()) {
+    pruneDirectRemoteConns();
+    mobileRemote.peerConns.forEach((conn) => {
+      try { if (conn.open) conn.send({ type: "stateUpdate", state: snapshot }); } catch (_) {}
+    });
+  }
+
+  function setupDirectRemoteConn(conn) {
+    if (!conn) return;
+    mobileRemote.peerConns = mobileRemote.peerConns || [];
+    if (!mobileRemote.peerConns.includes(conn)) mobileRemote.peerConns.push(conn);
+    conn.on("open", () => {
+      pruneDirectRemoteConns();
+      sendDirectRemoteState();
+      renderMobileRemoteModal("Direct connected");
+    });
+    conn.on("data", async (data) => {
+      try {
+        if (!data || typeof data !== "object") return;
+        if (data.type === "requestState") return sendDirectRemoteState();
+        if (data.type === "command" && data.command) {
+          await processRemoteCommand(data.command);
+          sendDirectRemoteState();
+        }
+      } catch (err) {
+        toast("Remote command error: " + err.message);
+      }
+    });
+    conn.on("close", () => {
+      pruneDirectRemoteConns();
+      renderMobileRemoteModal("Direct ready");
+    });
+    conn.on("error", (err) => {
+      mobileRemote.peerError = String((err && (err.type || err.message)) || err || "direct_error");
+      renderMobileRemoteModal("Direct error", true);
+    });
+  }
+
+  function startDirectRemoteHost() {
+    if (!mobileRemote.room) return false;
+    mobileRemote.peerId = remotePeerId(mobileRemote.room);
+    if (typeof Peer === "undefined") {
+      mobileRemote.peerError = "PeerJS not loaded";
+      return false;
+    }
+    if (mobileRemote.peer && mobileRemote.peerReady && mobileRemote.peer.id === mobileRemote.peerId) return true;
+    try { if (mobileRemote.peer) mobileRemote.peer.destroy(); } catch (_) {}
+    mobileRemote.peerReady = false;
+    mobileRemote.peerError = "";
+    mobileRemote.peerConns = [];
+    try {
+      const peer = new Peer(mobileRemote.peerId);
+      mobileRemote.peer = peer;
+      peer.on("open", (id) => {
+        mobileRemote.peerReady = true;
+        mobileRemote.peerId = id;
+        sendDirectRemoteState();
+        renderMobileRemoteModal("Direct ready");
+      });
+      peer.on("connection", setupDirectRemoteConn);
+      peer.on("error", (err) => {
+        mobileRemote.peerReady = false;
+        mobileRemote.peerError = String((err && (err.type || err.message)) || err || "direct_error");
+        renderMobileRemoteModal("Direct error", true);
+      });
+      peer.on("disconnected", () => {
+        mobileRemote.peerReady = false;
+        try { peer.reconnect(); } catch (_) {}
+      });
+      return true;
+    } catch (err) {
+      mobileRemote.peerError = err.message;
+      return false;
+    }
+  }
+
+  function saveMobileRemoteSession() {
+    if (!mobileRemote.room) return;
+    try {
+      localStorage.setItem(REMOTE_KEY, JSON.stringify({
+        room: mobileRemote.room,
+        link: mobileRemote.link,
+        active: !!mobileRemote.active,
+        lastSeq: Number(mobileRemote.lastSeq || 0),
+        stateMode: mobileRemote.stateMode || "state",
+        webhookUrl: settings.webhookUrl || "",
+        deviceCount: Number(mobileRemote.deviceCount || 0),
+        updatedAt: Date.now()
+      }));
+    } catch (_) {}
+  }
+
+  function loadMobileRemoteSession() {
+    const saved = loadJson(REMOTE_KEY, null);
+    if (!saved || !saved.room) return false;
+    if (saved.webhookUrl && settings.webhookUrl && saved.webhookUrl !== settings.webhookUrl) return false;
+    mobileRemote.room = String(saved.room || "");
+    mobileRemote.link = buildRemoteLink(mobileRemote.room);
+    mobileRemote.active = saved.active !== false;
+    mobileRemote.lastSeq = Number(saved.lastSeq || 0);
+    mobileRemote.stateMode = String(saved.stateMode || "state");
+    mobileRemote.deviceCount = Number(saved.deviceCount || 0);
+    return !!mobileRemote.room;
+  }
+
+  function clearMobileRemoteSession() {
+    localStorage.removeItem(REMOTE_KEY);
+  }
+
+  async function openMobileRemote(reset = false) {
+    saveSettingsFromInputs(false);
+    const reused = !reset && loadMobileRemoteSession();
+    if (!reused) {
+      mobileRemote.room = remoteRoomId();
+      mobileRemote.lastSeq = 0;
+      mobileRemote.deviceCount = 0;
+      mobileRemote.stateMode = "state";
+    }
+    mobileRemote.link = buildRemoteLink(mobileRemote.room);
+    mobileRemote.active = true;
+    saveMobileRemoteSession();
+    $("remoteBackdrop").classList.add("show");
+    renderMobileRemoteModal(reused ? "Direct ready" : "Opening room");
+    startDirectRemoteHost();
+    startMobileRemotePolling();
+    if (settings.webhookUrl) {
+      try {
+        const res = await remoteJsonp("remoteOpen", { room: mobileRemote.room });
+        if (!reused) mobileRemote.lastSeq = Number(res.lastSeq || 0);
+        mobileRemote.deviceCount = Number(res.deviceCount || mobileRemote.deviceCount || 0);
+        mobileRemote.devices = res.devices || [];
+      } catch (err) {
+        renderMobileRemoteModal("Direct ready | Webhook error", true);
+      }
+    }
+    await pushMobileRemoteState(true);
+    renderMobileRemoteModal("Ready");
+    renderRemoteChips();
+  }
+
+  async function resetMobileRemoteRoom() {
+    if (mobileRemote.timer) clearInterval(mobileRemote.timer);
+    if (mobileRemote.stateTimer) clearInterval(mobileRemote.stateTimer);
+    try { if (mobileRemote.peer) mobileRemote.peer.destroy(); } catch (_) {}
+    mobileRemote = { room: "", link: "", active: false, peer: null, peerId: "", peerReady: false, peerError: "", peerConns: [], timer: null, stateTimer: null, stateMode: "state", lastSeq: 0, deviceCount: 0, devices: [], lastStateSent: 0 };
+    clearMobileRemoteSession();
+    await openMobileRemote(true);
+  }
+
+  function renderMobileRemoteModal(status = "Ready", warn = false) {
+    const body = $("remoteModalBody");
+    if (!body || !mobileRemote.room) return;
+    mobileRemote.link = buildRemoteLink(mobileRemote.room);
+    const qr = "https://api.qrserver.com/v1/create-qr-code/?size=210x210&margin=10&data=" + encodeURIComponent(mobileRemote.link);
+    const total = Math.max(Number(mobileRemote.deviceCount || 0), directRemoteCount());
+    const devices = (mobileRemote.devices || []).slice(0, 3).map((item) => item.label || item.sender || "Mobile");
+    if (directRemoteCount()) devices.push("Direct " + directRemoteCount());
+    body.innerHTML = `<div class="qr-card">
+      <div class="room-code">${esc(mobileRemote.room)}</div>
+      <img class="qr" src="${qr}" alt="Mobile Remote QR">
+      <span class="chip ${warn ? "warn" : "ok"}">${esc(status)} | Mobile ${total}</span>
+    </div>
+    <div class="stack">
+      <label>Remote Link
+        <div class="copy-grid"><input id="remoteLinkInput" readonly value="${esc(mobileRemote.link)}"><button id="btnCopyRemoteInline" class="soft" type="button">Copy</button></div>
+      </label>
+      <div class="metric"><span>Connected Devices</span><b>${esc(devices.join(", ") || "-")}</b></div>
+      <div class="metric"><span>Direct Status</span><b>${esc(mobileRemote.peerReady ? "Ready" : (mobileRemote.peerError || "Waiting"))}</b></div>
+    </div>`;
+    const copy = $("btnCopyRemoteInline");
+    if (copy) copy.onclick = copyRemoteLink;
+    renderRemoteChips();
+  }
+
+  async function copyRemoteLink() {
+    await copyText(mobileRemote.link || "", "Copy Mobile Remote link แล้ว");
+  }
+
+  function remoteUnsupportedAction(err) {
+    return String((err && err.message) || err || "").includes("unsupported_action");
+  }
+
+  function jsonp(url, params = {}, timeoutMs = 12000) {
+    return new Promise((resolve, reject) => {
+      const cb = "peps_bf_jsonp_" + Date.now() + "_" + Math.floor(Math.random() * 999999);
+      const script = document.createElement("script");
+      let done = false;
+      const cleanup = () => {
+        try { delete window[cb]; } catch (_) {}
+        try { script.remove(); } catch (_) {}
+      };
+      window[cb] = (data) => {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolve(data);
+      };
+      const finalUrl = new URL(url, location.href);
+      Object.entries(params || {}).forEach(([key, value]) => finalUrl.searchParams.set(key, value));
+      finalUrl.searchParams.set("callback", cb);
+      script.onerror = () => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error("jsonp_failed"));
+      };
+      script.src = finalUrl.toString();
+      document.head.appendChild(script);
+      setTimeout(() => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error("jsonp_timeout"));
+      }, timeoutMs);
+    });
+  }
+
+  function webhookParams(action, payload) {
+    const out = { action, payload: JSON.stringify(payload || {}) };
+    if (settings.webhookToken) out.token = settings.webhookToken;
+    return out;
+  }
+
+  function remoteJsonp(action, payload, timeout = 12000) {
+    if (!settings.webhookUrl) return Promise.reject(new Error("missing_webhook"));
+    return jsonp(settings.webhookUrl, webhookParams(action, payload), timeout).then((res) => {
+      if (!res || res.ok === false) throw new Error((res && res.error) || "remote_failed");
+      return res;
+    });
+  }
+
+  async function pushMobileRemoteState(force = false) {
+    if (!mobileRemote.active || !mobileRemote.room) return;
+    const now = Date.now();
+    const minGap = mobileRemote.stateMode === "legacy" ? 12000 : 1500;
+    if (!force && now - mobileRemote.lastStateSent < minGap) return;
+    mobileRemote.lastStateSent = now;
+    const snap = remoteStateSnapshot();
+    sendDirectRemoteState(snap);
+    if (!settings.webhookUrl) return;
+    try {
+      const res = await remoteJsonp("remoteStateSet", { room: mobileRemote.room, state: snap }, 9000);
+      mobileRemote.stateMode = "state";
+      mobileRemote.deviceCount = Number(res.deviceCount || mobileRemote.deviceCount || 0);
+      mobileRemote.devices = res.devices || mobileRemote.devices || [];
+      saveMobileRemoteSession();
+      renderRemoteChips();
+    } catch (err) {
+      if (remoteUnsupportedAction(err)) {
+        mobileRemote.stateMode = "legacy";
+        saveMobileRemoteSession();
+        try {
+          await remoteJsonp("remoteSend", { room: mobileRemote.room, sender: "dock_state", command: { id: "state_" + Date.now(), action: "stateUpdate", state: snap } }, 9000);
+        } catch (_) {}
+      }
+    }
+  }
+
+  function startMobileRemotePolling() {
+    if (mobileRemote.timer) clearInterval(mobileRemote.timer);
+    if (mobileRemote.stateTimer) clearInterval(mobileRemote.stateTimer);
+    mobileRemote.active = true;
+    mobileRemote.timer = setInterval(pollMobileRemoteCommands, 1200);
+    mobileRemote.stateTimer = setInterval(() => pushMobileRemoteState(false), 2500);
+    pollMobileRemoteCommands().catch(() => {});
+    saveMobileRemoteSession();
+    renderRemoteChips();
+  }
+
+  async function pollMobileRemoteCommands() {
+    if (!mobileRemote.active || !settings.webhookUrl || !mobileRemote.room) return;
+    try {
+      const res = await remoteJsonp("remotePoll", { room: mobileRemote.room, afterSeq: mobileRemote.lastSeq }, 10000);
+      mobileRemote.deviceCount = Number(res.deviceCount || 0);
+      mobileRemote.devices = res.devices || [];
+      let handled = 0;
+      for (const item of res.commands || []) {
+        mobileRemote.lastSeq = Math.max(mobileRemote.lastSeq, Number(item.seq || 0));
+        const action = item.command && (item.command.action || item.command.type || item.command.command);
+        if (item.sender === "dock_state" || action === "stateUpdate") continue;
+        if (item.command) {
+          handled += 1;
+          await processRemoteCommand(item.command);
+        }
+      }
+      if (handled) await pushMobileRemoteState(true);
+      saveMobileRemoteSession();
+      renderRemoteChips();
+    } catch (err) {
+      renderRemoteChips();
+    }
+  }
+
+  async function processRemoteCommand(command) {
+    if (!command || typeof command !== "object") return;
+    const id = String(command.id || "");
+    if (id && id === state.lastRemoteCommandId) return;
+    if (id) state.lastRemoteCommandId = id;
+    const action = command.action || command.type || command.command;
+    if (action === "timerStart") startTimer();
+    else if (action === "timerStop") await stopTimer();
+    else if (action === "timerReset") await resetTimer();
+    else if (action === "timerUnlock") unlockStop();
+    else if (action === "setPrecision") setPrecision(command.precision);
+    else if (action === "setRunNo") { state.runNo = String(command.runNo || ""); renderAll(); saveAll(); await syncObsAll({ connect: false, quiet: true }); }
+    else if (action === "setRocketName") { state.rocketName = String(command.rocketName || ""); renderAll(); saveAll(); await syncObsAll({ connect: false, quiet: true }); }
+    else if (action === "setStatus") { state.status = String(command.status || "READY"); renderAll(); saveAll(); await syncObsAll({ connect: false, quiet: true }); }
+    else if (action === "setLabelText") {
+      const index = Math.max(0, Math.min(4, Number(command.index || 0)));
+      state.labels[index] = String(command.text || "");
+      renderAll();
+      saveAll();
+      await syncObsAll({ connect: false, quiet: true });
+    }
+    else if (action === "showLabel") await showLabel(Number(command.index || 0));
+    else if (action === "hideLabel") await hideLabel(Number(command.index || 0));
+    else if (action === "pulseLabel") await pulseLabel(Number(command.index || 0));
+    else if (action === "syncObs") await syncObsAll({ connect: true, quiet: false });
+    else if (action === "requestState") await pushMobileRemoteState(true);
+    else if (action === "testStopFx") await playStopAnimation(true);
+    else if (action === "stateUpdate") return;
+    else toast("ไม่รู้จักคำสั่ง Remote: " + action);
+    saveAll();
+    pushMobileRemoteState(true);
+  }
+
+  function makeRemoteSenderId() {
+    let id = localStorage.getItem(REMOTE_SENDER_KEY);
+    if (!id) {
+      id = "mobile_" + Date.now() + "_" + Math.random().toString(16).slice(2);
+      localStorage.setItem(REMOTE_SENDER_KEY, id);
+    }
+    return id;
+  }
+
+  function initRemoteMode() {
+    const params = new URLSearchParams(location.search);
+    if (params.get("remote") !== "1") return false;
+    const room = String(params.get("room") || "").trim();
+    const peerId = String(params.get("peer") || "").trim();
+    const webhook = String(params.get("webhook") || "").trim();
+    const token = String(params.get("token") || "").trim();
+    let phoneState = null;
+    let stateSeq = 0;
+    let stateMode = "state";
+    let directPeer = null;
+    let directConn = null;
+    let directConnecting = false;
+    let bigStop = false;
+    const emptyState = () => ({ timeText: "0.000", finalTimeText: "", status: "READY", runNo: "", rocketName: "", precision: 3, timerRunning: false, resultLocked: false, labels: ["", "", "", "", ""] });
+    const stateNow = () => Object.assign(emptyState(), phoneState || {});
+
+    document.body.className = "remote-mode";
+    document.body.innerHTML = `<main class="phone-shell">
+      <header class="phone-head">
+        <div><h1>Bang Fai Remote</h1><p>Room <b>${esc(room || "------")}</b></p></div>
+        <span id="phoneConn" class="chip warn">Connecting</span>
+      </header>
+      <section class="phone-card">
+        <div id="phoneTime" class="phone-time">0.000</div>
+        <div class="final-line remote-secondary">
+          <div class="metric"><span>Final</span><b id="phoneFinal">-</b></div>
+          <div class="metric"><span>Status</span><b id="phoneStatus">READY</b></div>
+          <div class="metric"><span>Run</span><b id="phoneRun">-</b></div>
+        </div>
+      </section>
+      <section class="phone-card">
+        <button id="phoneStop" class="danger phone-stop" type="button">STOP</button>
+        <div class="phone-actions three remote-secondary" style="margin-top:8px">
+          <button id="phoneStart" class="success" type="button">START</button>
+          <button id="phoneReset" class="soft" type="button">RESET</button>
+          <button id="phoneUnlock" class="ghost" type="button">UNLOCK</button>
+          <button id="phoneSync" class="soft" type="button">SYNC OBS</button>
+          <button id="phoneTestFx" class="primary" type="button">TEST FX</button>
+          <button id="phoneBigStop" class="ghost" type="button">BIG STOP</button>
+        </div>
+      </section>
+      <section class="phone-card remote-secondary">
+        <div class="remote-mini-grid">
+          <label>Precision<select id="phonePrecision"><option value="0">0</option><option value="1">.0</option><option value="2">.00</option><option value="3">.000</option><option value="4">.0000</option></select></label>
+          <label>Status<select id="phoneStatusSelect"><option>READY</option><option>ARM</option><option>LAUNCH</option><option>RUNNING</option><option>STOPPED</option><option>LOCKED</option><option>RESET</option></select></label>
+          <label>Run No<input id="phoneRunInput" placeholder="001"></label>
+          <label>Rocket Name<input id="phoneRocketInput" placeholder="บั้งไฟ A"></label>
+        </div>
+      </section>
+      <section class="phone-card remote-secondary">
+        <div class="section-title"><h3>Labels</h3><button id="phoneRefresh" class="ghost tiny" type="button">Refresh</button></div>
+        <div id="phoneLabels"></div>
+      </section>
+      <section class="phone-card"><div id="phoneMessage" class="muted small">พร้อมเชื่อมต่อ</div></section>
+    </main>
+    <div id="toast" class="toast"></div>`;
+
+    const setMessage = (message, bad = false) => {
+      const el = $("phoneMessage");
+      if (el) {
+        el.textContent = message;
+        el.style.color = bad ? "#ffc7c4" : "";
+      }
+    };
+    const setConn = (message, bad = false) => {
+      const el = $("phoneConn");
+      if (el) {
+        el.textContent = message;
+        el.className = "chip " + (bad ? "warn" : "ok");
+      }
+    };
+    const makeCmd = (cmd) => Object.assign({ id: "mobile_" + Date.now() + "_" + Math.random().toString(16).slice(2) }, cmd || {});
+    const postFallback = async (action, payload) => {
+      if (!webhook || !fetch) throw new Error("missing_webhook");
+      const body = { action, payload };
+      if (token) body.token = token;
+      await fetch(webhook, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+      return { ok: true, fallback: true };
+    };
+    const remoteJsonpPhone = (action, payload, timeout = 10000) => {
+      if (!webhook) return Promise.reject(new Error("missing_webhook"));
+      const params = { action, payload: JSON.stringify(payload || {}) };
+      if (token) params.token = token;
+      return jsonp(webhook, params, timeout).then((res) => {
+        if (!res || res.ok === false) throw new Error((res && res.error) || "remote_failed");
+        return res;
+      });
+    };
+    const sendCommand = async (cmd, label) => {
+      const finalCmd = makeCmd(cmd);
+      if (directConn && directConn.open) {
+        try {
+          directConn.send({ type: "command", command: finalCmd });
+          setMessage("ส่งคำสั่งผ่าน Direct: " + (label || cmd.action));
+          setTimeout(() => { try { directConn.send({ type: "requestState" }); } catch (_) {} }, 300);
+          return;
+        } catch (_) {}
+      }
+      if (!webhook) return setMessage("Direct ยังไม่เชื่อมต่อ และไม่มี Webhook สำรอง", true);
+      try {
+        const res = await remoteJsonpPhone("remoteSend", { room, sender: makeRemoteSenderId(), command: finalCmd }, 10000);
+        setMessage((res.fallback ? "ส่งโหมดสำรอง: " : "ส่งคำสั่ง: ") + (label || cmd.action));
+        setTimeout(fetchState, 800);
+      } catch (err) {
+        try {
+          await postFallback("remoteSend", { room, sender: makeRemoteSenderId(), command: finalCmd });
+          setMessage("ส่งคำสั่งแบบ fallback แล้ว: " + (label || cmd.action));
+        } catch (fallbackErr) {
+          setMessage("ส่งคำสั่งไม่ได้: " + err.message, true);
+        }
+      }
+    };
+    const renderPhone = () => {
+      const s = stateNow();
+      $("phoneTime").textContent = s.timeText || "0.000";
+      $("phoneFinal").textContent = s.finalTimeText || "-";
+      $("phoneStatus").textContent = s.status || "READY";
+      $("phoneRun").textContent = s.runNo || "-";
+      $("phonePrecision").value = String(clampPrecision(s.precision));
+      $("phoneStatusSelect").value = s.status || "READY";
+      $("phoneRunInput").value = s.runNo || "";
+      $("phoneRocketInput").value = s.rocketName || "";
+      $("phoneStart").textContent = s.timerRunning ? "RUNNING" : "START";
+      $("phoneStop").textContent = s.resultLocked ? "LOCKED" : "STOP";
+      const labels = Array.isArray(s.labels) ? s.labels.slice(0, 5) : ["", "", "", "", ""];
+      while (labels.length < 5) labels.push("");
+      $("phoneLabels").innerHTML = labels.map((text, index) => {
+        const n = index + 1;
+        return `<div class="remote-label-row">
+          <input data-phone-label="${index}" value="${esc(text)}" placeholder="Label ${n}">
+          <button class="soft tiny" data-phone-label-action="send" data-phone-label-index="${index}" type="button">Send</button>
+          <button class="soft tiny" data-phone-label-action="show" data-phone-label-index="${index}" type="button">Show</button>
+          <button class="ghost tiny" data-phone-label-action="hide" data-phone-label-index="${index}" type="button">Hide</button>
+          <button class="primary tiny" data-phone-label-action="pulse" data-phone-label-index="${index}" type="button">Pulse</button>
+        </div>`;
+      }).join("");
+      document.querySelectorAll("[data-phone-label-action]").forEach((button) => {
+        button.onclick = () => {
+          const index = Number(button.dataset.phoneLabelIndex);
+          const input = document.querySelector(`[data-phone-label="${index}"]`);
+          const text = input ? input.value : "";
+          const action = button.dataset.phoneLabelAction;
+          if (action === "send") sendCommand({ action: "setLabelText", index, text }, `Label ${index + 1}`);
+          if (action === "show") sendCommand({ action: "showLabel", index }, `Show Label ${index + 1}`);
+          if (action === "hide") sendCommand({ action: "hideLabel", index }, `Hide Label ${index + 1}`);
+          if (action === "pulse") sendCommand({ action: "pulseLabel", index }, `Pulse Label ${index + 1}`);
+        };
+      });
+    };
+    const handleDirectData = (data) => {
+      if (data && data.type === "stateUpdate" && data.state) {
+        phoneState = data.state;
+        setConn("Direct");
+        renderPhone();
+        setMessage("พร้อมควบคุมผ่าน Direct");
+      }
+    };
+    const connectDirect = () => {
+      if (!peerId || directConnecting || (directConn && directConn.open)) return false;
+      if (typeof Peer === "undefined") {
+        setConn("No Direct", true);
+        return false;
+      }
+      directConnecting = true;
+      try { if (directPeer) directPeer.destroy(); } catch (_) {}
+      try {
+        directPeer = new Peer();
+        directPeer.on("open", () => {
+          try {
+            directConn = directPeer.connect(peerId);
+            directConn.on("open", () => {
+              directConnecting = false;
+              setConn("Direct");
+              directConn.send({ type: "requestState" });
+            });
+            directConn.on("data", handleDirectData);
+            directConn.on("close", () => { directConn = null; setConn("Offline", true); setTimeout(connectDirect, 1800); });
+            directConn.on("error", () => { directConn = null; directConnecting = false; setConn("Direct Error", true); });
+          } catch (_) {
+            directConnecting = false;
+          }
+        });
+        directPeer.on("error", () => { directConnecting = false; setConn("Direct Error", true); });
+        return true;
+      } catch (_) {
+        directConnecting = false;
+        setConn("Direct Error", true);
+        return false;
+      }
+    };
+    const fetchLegacyState = async () => {
+      const res = await remoteJsonpPhone("remotePoll", { room, afterSeq: stateSeq }, 9000);
+      let updated = false;
+      (res.commands || []).forEach((item) => {
+        stateSeq = Math.max(stateSeq, Number(item.seq || 0));
+        const cmd = item.command || {};
+        if ((cmd.action || cmd.type || cmd.command) === "stateUpdate" && cmd.state) {
+          phoneState = cmd.state;
+          updated = true;
+        }
+      });
+      if (updated) {
+        setConn("Webhook");
+        renderPhone();
+      }
+    };
+    const fetchState = async () => {
+      if (!room) return setMessage("ลิงก์ Remote ไม่ครบ กรุณาสแกน QR ใหม่", true);
+      if (directConn && directConn.open) {
+        try { directConn.send({ type: "requestState" }); return; } catch (_) {}
+      }
+      connectDirect();
+      if (!webhook) return setMessage(peerId ? "กำลังเชื่อม Direct..." : "ไม่มี Peer ID หรือ Webhook", true);
+      if (stateMode === "legacy") {
+        try { await fetchLegacyState(); } catch (err) { setMessage("ดึงสถานะไม่ได้: " + err.message, true); }
+        return;
+      }
+      try {
+        const res = await remoteJsonpPhone("remoteStateGet", { room, sender: makeRemoteSenderId(), label: "Bang Fai Remote", userAgent: navigator.userAgent || "" }, 9000);
+        if (res.state) phoneState = res.state;
+        setConn("Webhook");
+        renderPhone();
+        setMessage("พร้อมควบคุม Dock");
+      } catch (err) {
+        if (remoteUnsupportedAction(err)) {
+          stateMode = "legacy";
+          try { await sendCommand({ action: "requestState" }, "Request State"); } catch (_) {}
+          return fetchLegacyState().catch(() => {});
+        }
+        setMessage("ยังดึงสถานะไม่ได้: " + err.message, true);
+      }
+    };
+
+    $("phoneStop").onclick = () => sendCommand({ action: "timerStop" }, "STOP");
+    $("phoneStart").onclick = () => sendCommand({ action: "timerStart" }, "START");
+    $("phoneReset").onclick = () => sendCommand({ action: "timerReset" }, "RESET");
+    $("phoneUnlock").onclick = () => sendCommand({ action: "timerUnlock" }, "UNLOCK");
+    $("phoneSync").onclick = () => sendCommand({ action: "syncObs" }, "SYNC OBS");
+    $("phoneTestFx").onclick = () => sendCommand({ action: "testStopFx" }, "TEST FX");
+    $("phoneBigStop").onclick = () => {
+      bigStop = !bigStop;
+      document.body.classList.toggle("big-stop-active", bigStop);
+      $("phoneBigStop").textContent = bigStop ? "EXIT BIG STOP" : "BIG STOP";
+    };
+    $("phoneRefresh").onclick = fetchState;
+    $("phonePrecision").onchange = () => sendCommand({ action: "setPrecision", precision: Number($("phonePrecision").value) }, "Precision");
+    $("phoneStatusSelect").onchange = () => sendCommand({ action: "setStatus", status: $("phoneStatusSelect").value }, "Status");
+    $("phoneRunInput").onchange = () => sendCommand({ action: "setRunNo", runNo: $("phoneRunInput").value }, "Run No");
+    $("phoneRocketInput").onchange = () => sendCommand({ action: "setRocketName", rocketName: $("phoneRocketInput").value }, "Rocket Name");
+    renderPhone();
+    connectDirect();
+    fetchState();
+    const timer = setInterval(fetchState, 2500);
+    window.addEventListener("pagehide", () => {
+      clearInterval(timer);
+      if (webhook && room) postFallback("remotePing", { room, sender: makeRemoteSenderId(), status: "off" }).catch(() => {});
+    });
+    return true;
+  }
+
+  function bindDock() {
+    $("btnStart").onclick = startTimer;
+    $("btnStop").onclick = stopTimer;
+    $("btnReset").onclick = resetTimer;
+    $("btnArm").onclick = armReady;
+    $("btnUnlock").onclick = unlockStop;
+    $("btnSyncObsMain").onclick = () => syncObsAll({ connect: true, quiet: false });
+    $("btnTestStopFxMain").onclick = () => playStopAnimation(true);
+    $("runNoInput").oninput = updateFromInputs;
+    $("rocketNameInput").oninput = updateFromInputs;
+    $("statusSelect").onchange = updateFromInputs;
+    $("precisionSelect").onchange = () => setPrecision($("precisionSelect").value);
+    $("btnSyncLabels").onclick = () => syncObsAll({ connect: true, quiet: false });
+    $("btnCopyLatest").onclick = () => copyText(latestHistoryText(), "Copy ผลล่าสุดแล้ว");
+    $("btnCopyHistory").onclick = () => copyText(history.map((item) => `Run ${item.runNo || "-"} | ${item.rocketName || "-"} | ${item.finalTime} วินาที`).join("\n"), "Copy History แล้ว");
+    $("btnExportCsv").onclick = exportCsv;
+    $("btnClearHistory").onclick = clearHistory;
+    $("btnOpenSettings").onclick = () => { renderSettingsInputs(); $("settingsBackdrop").classList.add("show"); };
+    $("btnCloseSettings").onclick = () => $("settingsBackdrop").classList.remove("show");
+    $("settingsBackdrop").onclick = (event) => { if (event.target.id === "settingsBackdrop") $("settingsBackdrop").classList.remove("show"); };
+    $("btnConnectObs").onclick = () => connectObs().then(() => toast("เชื่อม OBS แล้ว")).catch(() => {});
+    $("btnDisconnectObs").onclick = disconnectObs;
+    $("btnSaveSettings").onclick = () => saveSettingsFromInputs(true);
+    $("btnCreateAllSources").onclick = createAllSources;
+    $("btnSyncObsSettings").onclick = () => syncObsAll({ connect: true, quiet: false });
+    $("btnHideAllFx").onclick = hideAllFx;
+    $("btnSaveAnimation").onclick = () => saveSettingsFromInputs(true);
+    $("btnTestStopFx").onclick = () => playStopAnimation(true);
+    $("btnOpenRemote").onclick = () => openMobileRemote(false);
+    $("btnOpenRemoteSettings").onclick = () => openMobileRemote(false);
+    $("btnResetRemoteRoom").onclick = resetMobileRemoteRoom;
+    $("btnHideRemoteModal").onclick = () => $("remoteBackdrop").classList.remove("show");
+    $("btnCopyRemoteLink").onclick = copyRemoteLink;
+    $("btnNewRemoteRoom").onclick = resetMobileRemoteRoom;
+    $("remoteBackdrop").onclick = (event) => { if (event.target.id === "remoteBackdrop") $("remoteBackdrop").classList.remove("show"); };
+    window.addEventListener("beforeunload", saveNow);
+    setInterval(pollCommandBus, 750);
+  }
+
+  function animationLoop() {
+    if (state.timerRunning) {
+      state.elapsedMs = currentElapsedMs();
+      renderTime(false);
+      pushMobileRemoteState(false);
+    }
+    requestAnimationFrame(animationLoop);
+  }
+
+  function initDock() {
+    bindDock();
+    renderAll();
+    if (loadMobileRemoteSession() && mobileRemote.active) {
+      mobileRemote.link = buildRemoteLink(mobileRemote.room);
+      startDirectRemoteHost();
+      startMobileRemotePolling();
+    }
+    requestAnimationFrame(animationLoop);
+  }
+
+  window.__pepsBangFaiTimer = {
+    formatTime,
+    setPrecision,
+    startTimer,
+    stopTimer,
+    resetTimer,
+    unlockStop,
+    getState: () => compactState(),
+    setElapsedForTest: (ms) => {
+      state.elapsedMs = Math.max(0, Number(ms || 0));
+      state.baseElapsedMs = state.elapsedMs;
+      state.startPerfMs = state.timerRunning ? performance.now() : 0;
+      lastDisplayText = "";
+      renderTime(true);
+    },
+    obsRequest,
+    ensureObs,
+    currentScene,
+    setText,
+    inputExists,
+    createInputIfMissing,
+    getSceneItemId,
+    setSceneItemEnabled
+  };
+
+  if (!initRemoteMode()) initDock();
+})();
+  </script>
+</body>
+</html>

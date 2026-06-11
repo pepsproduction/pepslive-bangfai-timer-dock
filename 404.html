@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ff7e27">
+  <title>PepsLive Bang Fai Timer Dock</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#080d16;color:#f4f7fb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:#ffd0b4;font-weight:800}
+  </style>
+  <script>
+    const pathParts = location.pathname.split("/").filter(Boolean);
+    const base = location.hostname.endsWith("github.io") && pathParts.length
+      ? "/" + pathParts[0] + "/"
+      : location.pathname.replace(/[^/]*$/, "");
+    location.replace(base + "PepsLive_BangFai_Timer_Dock.html" + location.search + location.hash);
+  </script>
+</head>
+<body>
+  <main>
+    <p>ไม่พบหน้าที่เรียก กำลังพากลับไป PepsLive Bang Fai Timer Dock...</p>
+    <p><a href="PepsLive_BangFai_Timer_Dock.html">เปิด PepsLive Bang Fai Timer Dock</a></p>
+  </main>
+</body>
+</html>
